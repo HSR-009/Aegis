@@ -28,7 +28,10 @@ def parse_suricata_line(line):
     if "Nmap" in alert_name or "SCAN" in alert_name:
         event_type = "PORT_SCAN"
 
-    elif "Probe" in alert_name:
+    elif (
+        "Applayer" in alert_name
+        or "SMB malformed" in alert_name
+    ):
         event_type = "SERVICE_PROBE"
 
     if not event_type:
