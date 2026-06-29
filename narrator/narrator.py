@@ -10,18 +10,31 @@ def generate_narrative(incident: dict) -> str:
         for e in incident["events"]
     ]
 
-    prompt = f"""You are a cybersecurity incident analyst writing a brief report for a security team.
+    prompt = f"""You are a SOC (Security Operations Center) analyst writing an incident report from reconstructed security logs.
 
-Write exactly 3-4 sentences in plain English. Do not use bullet points. Do not use technical jargon beyond standard security terms. Write in past tense. Be specific about what happened.
+    Write exactly 3-4 sentences in plain English.
 
-Incident type: {incident['name']}
-Severity: {incident['severity']}
-Source IP: {incident.get('source_ip', 'unknown')}
-Target user: {incident.get('user', 'unknown')}
-Attack duration: {incident['duration_seconds']} seconds
-Event sequence observed: {event_sequence}
+    Only describe observations that are directly supported by the incident data provided below.
 
-Write the incident summary now:"""
+    Do not speculate.
+    Do not invent vulnerabilities.
+    Do not assume the attacker succeeded unless the events explicitly show it.
+    Do not assume data theft, compromise, persistence, or security control failures.
+    Do not provide recommendations.
+
+    Reference the observed event sequence when describing the incident.
+
+    Write in past tense.
+    Do not use bullet points.
+
+    Incident type: {incident['name']}
+    Severity: {incident['severity']}
+    Source IP: {incident.get('source_ip', 'unknown')}
+    Target user: {incident.get('user', 'unknown')}
+    Attack duration: {incident['duration_seconds']} seconds
+    Event sequence observed: {event_sequence}
+
+    Write the incident summary now:"""
 
     try:
         response = requests.post(
