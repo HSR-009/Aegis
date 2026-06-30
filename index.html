@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Aegis — Incident Reconstruction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Courier New', monospace; }
+        .sev-CRITICAL { border-left: 4px solid #ef4444; background: #1f1414; }
+        .sev-HIGH     { border-left: 4px solid #f97316; background: #1f1a14; }
+        .sev-MEDIUM   { border-left: 4px solid #eab308; background: #1f1d14; }
+        .sev-LOW      { border-left: 4px solid #22c55e; background: #141f17; }
+        .badge-CRITICAL { background: #ef4444; }
+        .badge-HIGH     { background: #f97316; }
+        .badge-MEDIUM   { background: #eab308; color: #000; }
+        .badge-LOW      { background: #22c55e; color: #000; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="border-b border-gray-700 px-6 py-3 flex justify-between items-center flex-shrink-0">
+        <div>
+            <span class="text-lg font-bold tracking-widest">AEGIS</span>
+            <span class="text-gray-500 text-xs ml-3">// Incident Reconstruction System</span>
+        </div>
+        <div id="status-bar" class="text-xs text-gray-500">Connecting...</div>
+    </header>
+
+    <!-- Main panels -->
+    <main class="flex flex-1 overflow-hidden">
+
+        <!-- Left: Event Feed -->
+        <section class="w-1/2 border-r border-gray-700 flex flex-col">
+            <div class="px-4 py-2 border-b border-gray-700 text-xs text-gray-400 uppercase tracking-widest flex-shrink-0">
+                Live Event Feed
+            </div>
+            <div id="event-feed" class="flex-1 overflow-y-auto px-3 py-2 space-y-1 text-xs">
+                <div class="text-gray-600 italic">Waiting for events...</div>
+            </div>
+        </section>
+
+        <!-- Right: Incidents -->
+        <section class="w-1/2 flex flex-col">
+            <div class="px-4 py-2 border-b border-gray-700 text-xs text-gray-400 uppercase tracking-widest flex-shrink-0">
+                Reconstructed Incidents
+            </div>
+            <div id="incident-list" class="flex-1 overflow-y-auto px-3 py-2 space-y-3">
+                <div class="text-gray-600 italic text-xs">No incidents detected yet.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Incident Detail Modal -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-lg w-2/3 max-h-[85vh] overflow-y-auto p-6 border border-gray-600">
+            <div id="modal-content"></div>
+            <button onclick="closeModal()"
+                class="mt-6 px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

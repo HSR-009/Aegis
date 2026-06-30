@@ -1,9 +1,9 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 import json
 import os
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 CORS(app)
 
 EVENTS_PATH = "data/events.json"
@@ -49,6 +49,19 @@ def get_status():
         "status": "running"
     })
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DASHBOARD_DIR = os.path.join(BASE_DIR, "dashboard")
+STATIC_DIR = os.path.join(DASHBOARD_DIR, "static")
+
+
+@app.route("/")
+def dashboard():
+    return send_from_directory(DASHBOARD_DIR, "index.html")
+
+
+@app.route("/static/<path:filename>")
+def static_files(filename):
+    return send_from_directory(STATIC_DIR, filename)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
