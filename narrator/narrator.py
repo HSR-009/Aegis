@@ -44,7 +44,7 @@ def generate_narrative(incident: dict) -> str:
                 "prompt": prompt,
                 "stream": False
             },
-            timeout=180
+            timeout=600
         )
         return response.json()["response"].strip()
 
