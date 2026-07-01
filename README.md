@@ -93,35 +93,6 @@ pattern requires no changes to the engine code.
 
 ---
 
-## Screenshots
-
-### Live Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
-
-### Incident Detail with AI Narrative
-![Narrative](docs/screenshots/narrative.png)
-
-### Attack Timeline
-![Timeline](docs/screenshots/timeline.png)
-
----
-
-## Demo
-
-[![Watch the demo](docs/screenshots/dashboard.png)](https://youtube.com/your-link-here)
-
-Or run the guided simulation yourself:
-
-```bash
-./simulate/attack_sim.sh
-```
-
-The interactive simulation script guides the user through each attack stage,
-opens SSH sessions automatically, explains every step being performed, and
-allows the dashboard to reconstruct all five attack chains in real time.
-
----
-
 ## Setup
 
 **Requirements:** Kali Linux, Metasploitable 2 (VirtualBox/VMware),
