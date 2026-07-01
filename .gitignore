@@ -1,5 +1,11 @@
 venv/
-ven/
+
 __pycache__/
 *.pyc
-data/*.json
+*.pyo
+
+.env
+
+data/events.json
+data/incidents.json
+data/last_processed.json

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "05b30505-bc28-4865-98b9-d313c5907a10",
+    "chain_id": "recon_only",
+    "name": "Reconnaissance Activity Detected",
+    "severity": "MEDIUM",
+    "source_ip": "192.168.56.104",
+    "user": null,
+    "start_time": "2026-06-29T11:14:17",
+    "end_time": "2026-06-29T11:14:17",
+    "duration_seconds": 0.0,
+    "events": [
+      {
+        "timestamp": "2026-06-29T11:14:17",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/29/2026-11:14:17.971451  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:36466 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+      }
+    ],
+    "narrative": "An unauthorized reconnaissance activity was detected on network port 80, indicating that an external IP address had performed a port scan on the internal network. The scanning began at 2026-06-29T11:14:17 and lasted for 0 seconds. This event is considered medium in severity, suggesting a potential threat without immediate cause for concern."
+  },
+  {
+    "id": "e7abe59a-6b20-4c96-b3c8-5c8ba8616fad",
+    "chain_id": "recon_to_bruteforce",
+    "name": "Reconnaissance Followed by Brute Force Attempt",
+    "severity": "HIGH",
+    "source_ip": "192.168.56.104",
+    "user": null,
+    "start_time": "2026-06-30T07:24:11",
+    "end_time": "2026-06-30T07:24:36",
+    "duration_seconds": 25.0,
+    "events": [
+      {
+        "timestamp": "2026-06-30T07:24:11",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/30/2026-07:24:11.157710  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:35472 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:16",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/30/2026-07:24:16.659838  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51184 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5031]: Failed password for root from 192.168.56.104 port 34814 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5033]: Failed password for root from 192.168.56.104 port 34816 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5034]: Failed password for root from 192.168.56.104 port 34818 ssh2",
+        "severity": "LOW"
+      }
+    ],
+    "narrative": "An incident occurred on June 30, 2026, involving a security operation center analyst observing a high-severity reconnaissance followed by an attempt at brute force login. The attack sequence indicated continuous probing activities leading up to a failed SSH authentication attempt three times within a span of 5 minutes and 4 seconds. The source IP was identified as 192.168.56.104, suggesting it may be part of the same network or organization involved in the reconnaissance phase."
+  },
+  {
+    "id": "d2d97a7d-3fb6-485a-b8c5-7eb88ca439aa",
+    "chain_id": "recon_to_access",
+    "name": "Reconnaissance Followed by Successful Access",
+    "severity": "HIGH",
+    "source_ip": "192.168.56.104",
+    "user": null,
+    "start_time": "2026-06-30T07:24:11",
+    "end_time": "2026-06-30T07:25:08",
+    "duration_seconds": 57.0,
+    "events": [
+      {
+        "timestamp": "2026-06-30T07:24:11",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/30/2026-07:24:11.157710  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:35472 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:16",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/30/2026-07:24:16.659838  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51184 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+      },
+      {
+        "timestamp": "2026-06-30T07:25:08",
+        "event_type": "SSH_SUCCESS_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:25:08 metasploitable sshd[5040]: Accepted password for msfadmin from 192.168.56.104 port 50684 ssh2",
+        "severity": "LOW"
+      }
+    ],
+    "narrative": "An incident occurred where an unauthorized user, with IP address 192.168.56.104, conducted a reconnaissance activity over a period of 57 seconds on June 30, 2026 at 7:24 AM and continued into the next hour. During this time, the attacker performed a service probe around 2026-06-30T07:24:11, indicating initial network scanning efforts. Following this, an SSH port scan was conducted shortly thereafter at 2026-06-30T07:24:16, suggesting the attacker attempted to identify open ports on the target system by attempting to establish a secure shell connection. Finally, a successful login attempt with a legitimate user account details was made around 2026-06-30T07:25:08, indicating that the attacker successfully gained access to an SSH service and initiated unauthorized access to the system."
+  },
+  {
+    "id": "01999268-0b7f-4396-b2c3-efe7b5b3a1ef",
+    "chain_id": "brute_force_privesc",
+    "name": "Brute Force Login Followed by Privilege Escalation",
+    "severity": "CRITICAL",
+    "source_ip": "192.168.56.104",
+    "user": "root",
+    "start_time": "2026-06-30T07:24:36",
+    "end_time": "2026-06-30T07:27:02",
+    "duration_seconds": 146.0,
+    "events": [
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5031]: Failed password for root from 192.168.56.104 port 34814 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5033]: Failed password for root from 192.168.56.104 port 34816 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5034]: Failed password for root from 192.168.56.104 port 34818 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:36",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:36 metasploitable sshd[5035]: Failed password for root from 192.168.56.104 port 34836 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:24:38",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:24:38 metasploitable sshd[5031]: Failed password for root from 192.168.56.104 port 34814 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:25:08",
+        "event_type": "SSH_SUCCESS_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:25:08 metasploitable sshd[5040]: Accepted password for msfadmin from 192.168.56.104 port 50684 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:27:02",
+        "event_type": "SUDO_EXECUTION",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:27:02 metasploitable sudo: msfadmin : TTY=pts/1 ; PWD=/home/msfadmin ; USER=root ; COMMAND=/usr/bin/whoami",
+        "severity": "LOW"
+      }
+    ],
+    "narrative": "On June 30, 2026, a critical security event was observed involving root access through brute force login followed by privilege escalation. The attack commenced at 7:24:36 AM and continued uninterrupted for approximately 146 seconds before successfully gaining root privileges at 7:25:08 AM. During the session, three unsuccessful SSH failed logins were recorded (at timestamps of 2026-06-30T07:24:36, 2026-06-30T07:24:36, and 2026-06-30T07:24:36), followed by a successful SSH login attempt at 2026-06-30T07:25:08. This was immediately followed by an SUDO execution at 2026-06-30T07:27:02, indicating the attacker escalated their privileges to root level. The attack did not result in data theft or security control failures but was detected through a pattern of repeated failed login attempts before eventual success."
+  },
+  {
+    "id": "0d8b26d4-e0cd-44f6-90a9-1aab87669397",
+    "chain_id": "privesc_via_user_switch",
+    "name": "Privilege Escalation via User Switch",
+    "severity": "MEDIUM",
+    "source_ip": "192.168.56.104",
+    "user": "msfadmin",
+    "start_time": "2026-06-30T07:25:08",
+    "end_time": "2026-06-30T07:27:38",
+    "duration_seconds": 150.0,
+    "events": [
+      {
+        "timestamp": "2026-06-30T07:25:08",
+        "event_type": "SSH_SUCCESS_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:25:08 metasploitable sshd[5040]: Accepted password for msfadmin from 192.168.56.104 port 50684 ssh2",
+        "severity": "LOW"
+      },
+      {
+        "timestamp": "2026-06-30T07:27:38",
+        "event_type": "USER_SWITCH",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 30 07:27:38 metasploitable su[5051]: Successful su for root by msfadmin",
+        "severity": "LOW"
+      }
+    ],
+    "narrative": "An attempt to escalate privileges via a user switch was observed on June 30, 2026. The event sequence indicates successful SSH login to user msfadmin at 150 seconds with an attack duration of 150 seconds. This intrusion lasted until the next user switch operation at 7:27 AM UTC, suggesting it spanned multiple minutes but was abruptly terminated just before the target change occurred."
+  }
+]

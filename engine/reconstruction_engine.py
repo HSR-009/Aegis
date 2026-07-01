@@ -1,3 +1,5 @@
+"""Correlates normalized events into multi-stage attack incidents."""
+
 import json
 import uuid
 from datetime import datetime

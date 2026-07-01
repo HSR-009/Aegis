@@ -1,3 +1,5 @@
+"""Parses Suricata alerts into normalized Event objects."""
+
 import re
 from datetime import datetime
 

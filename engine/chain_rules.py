@@ -1,3 +1,5 @@
+"""Defines configurable attack chain rules used by the reconstruction engine."""
+
 ATTACK_CHAINS = [
 
     {

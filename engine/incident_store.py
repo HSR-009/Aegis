@@ -1,3 +1,5 @@
+"""Persists reconstructed incidents and generates AI narratives."""
+
 import json
 import os
 from narrator.narrator import generate_narrative

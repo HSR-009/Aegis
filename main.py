@@ -1,3 +1,4 @@
+"""Starts all Aegis components and launches the monitoring system."""
 import threading
 import time
 import os

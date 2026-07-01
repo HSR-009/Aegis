@@ -1,0 +1,2892 @@
+[
+    {
+        "timestamp": "2026-06-20 10:42:08",
+        "event_type": "SSH_SUCCESS_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:42:08 metasploitable sshd[5583]: Accepted password for msfadmin from 192.168.56.104 port 50714 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:42:08",
+        "event_type": "NEW_CONNECTION",
+        "source_ip": null,
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:42:08 metasploitable sshd[5585]: pam_unix(sshd:session): session opened for user msfadmin by (uid=0)",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:45",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:45.618341  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47030 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.809837  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:55766 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.818851  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:55768 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.832157  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48940 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.866888  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48960 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.919950  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:55780 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.956879  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:55794 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.975684  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48982 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:12:50",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:12:50.982152  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48976 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:39",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:39.181101  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:48876 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.282022  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52032 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.291052  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52042 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.347741  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:57604 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.361207  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:57622 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.384070  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52056 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.415919  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:57638 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.410984  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52060 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 13:32:44",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-13:32:44.439577  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:57650 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:16",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:16.132735  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60076 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.193054  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40892 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.215152  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40894 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.256786  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:50838 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.269791  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:50854 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.303147  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40904 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.390533  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40910 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.369813  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:50880 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:02:21",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:02:21.389710  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:50872 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:04",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:04.241695  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:35344 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.587186  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44502 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.592870  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44522 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.647591  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40670 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.685317  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40666 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.697756  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44526 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.796824  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44536 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.808018  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40688 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:39:09",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:39:09.781196  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:40700 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:18",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:18.486666  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60696 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.701787  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44490 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.714082  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39156 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.722658  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44516 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.784081  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39170 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.848248  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44520 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.863488  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:44522 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.878467  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39184 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-19 14:57:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/19/2026-14:57:23.906197  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39198 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:26.199709  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:50156 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.038562  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:37624 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.055097  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:37598 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.099438  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48962 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.113046  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48990 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.134159  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:37626 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.186793  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:49010 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.149252  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:37630 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 07:42:32",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-07:42:32.217033  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:49000 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:00",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:00.628501  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59072 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.709877  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:45060 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.773249  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:35526 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.724082  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:45054 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.761399  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:35520 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.824851  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:45084 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.893060  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:45100 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.899642  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:35542 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:06",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:06.933633  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:35548 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:17",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:17.890640  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47974 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.495128  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51548 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.514150  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51552 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.534389  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51572 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.539113  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51914 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.553010  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51916 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.562470  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51564 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.644122  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:34282 -> 192.168.56.105:6667",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.797231  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51922 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:24",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:24.803571  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60370 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.031940  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60382 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.460134  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60392 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.567984  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51888 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.679579  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51900 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.787430  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51926 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.803216  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51892 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:25.871524  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51934 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.002977  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:51958 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.002977  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51958 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.013049  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51966 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.154931  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51942 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.200777  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51982 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.236514  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51972 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.292648  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51998 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.396451  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51994 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.471915  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52008 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:47:26.530917  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:21 -> 192.168.56.104:34296",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.566756  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52018 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.678125  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52030 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.780831  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52058 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.785791  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52072 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.854303  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52048 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:26.892169  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60402 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.072833  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51578 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.087384  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51592 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.114157  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51600 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.160633  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52086 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.181745  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52034 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.463096  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52094 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.531151  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52102 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.547600  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52098 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.618875  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60420 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.706245  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52108 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:27.972772  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51610 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.041319  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52124 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.089066  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:52138 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.235146  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:36120 -> 192.168.56.105:25",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.297395  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51638 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.311842  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51646 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.324293  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51656 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.337295  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51660 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.448960  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51634 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.474541  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60422 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.549728  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51618 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.883454  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:51678 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.883454  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51678 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:28",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:28.899715  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51684 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.003124  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51662 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.118865  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51700 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.138253  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51710 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.344690  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51716 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.392582  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51726 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.574675  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51742 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.636531  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51744 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.792581  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51758 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:29",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:29.855257  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51768 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:30",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:30.040839  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51784 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:30",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:30.260901  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51788 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:30",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:30.475081  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:51792 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.222567  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59732 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.310989  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59736 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.637612  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59764 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.663562  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59770 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.811391  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:40340 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.856465  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:40344 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:36",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:36.961607  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:51946 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.103704  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:34848 -> 192.168.56.105:5900",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:47:37.145261  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:5900 -> 192.168.56.104:34858",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.219204  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:34888 -> 192.168.56.105:5900",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:47:37.268534  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:5900 -> 192.168.56.104:34892",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.404990  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:40374 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.458305  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:40376 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.598515  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:51972 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:47:37",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:47:37.634034  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:51980 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:16",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:16.616027  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:53496 -> 192.168.56.105:5432",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.466487  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47802 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.479276  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47814 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.494355  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47812 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.515749  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39408 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:58:23.625444  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:21 -> 192.168.56.104:52166",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.703126  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47824 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.747326  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39442 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.810521  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39452 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.907818  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39384 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.918677  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41058 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.933837  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39454 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.973216  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39426 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.973375  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39400 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:23",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:23.994196  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39462 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.047098  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39412 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.071179  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39460 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.072110  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41074 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.086955  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39478 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.097670  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47844 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.117448  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47858 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.156567  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47840 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.175462  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47868 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.241043  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47874 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.296640  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47878 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.420699  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41076 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.556472  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39480 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.567124  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39482 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.811096  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39492 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.828546  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39504 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.838451  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39496 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.953518  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:39510 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.953518  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39510 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:24",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:24.994011  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47882 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.011340  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47896 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.041947  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47918 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.086563  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47900 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.098415  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47904 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.153900  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39540 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.363390  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41400 -> 192.168.56.105:6667",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.419214  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47928 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.419214  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47928 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.433625  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47936 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.484484  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39528 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.500230  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47880 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:25",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:25.540554  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39522 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.160671  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41080 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.219277  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47938 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.236763  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47954 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.324022  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39556 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.353770  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41092 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.375975  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39572 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.585254  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47964 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.601639  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47974 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.701152  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39594 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.712453  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39588 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.851189  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47978 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.871981  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:47994 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.957131  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39598 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:26",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:26.957696  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39600 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.079207  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39614 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.152343  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48000 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.171019  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48014 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.243255  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:39622 -> 192.168.56.105:80",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.392759  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48018 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.403780  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:41096 -> 192.168.56.105:445",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.492429  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:60004 -> 192.168.56.105:25",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:27",
+        "event_type": "PORT_SCAN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:27.604147  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.104:48024 -> 192.168.56.105:8180",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:32",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:32.764500  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59484 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:32",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:32.818425  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59500 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:32",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:32.952275  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:39416 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.038849  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:39430 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.191994  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47896 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.243256  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47910 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.275464  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:37770 -> 192.168.56.105:5900",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:58:33.301628  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:5900 -> 192.168.56.104:37774",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.369397  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59508 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.400532  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:59514 -> 192.168.56.105:21",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.485638  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:39474 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.548375  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:39480 -> 192.168.56.105:3306",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.759841  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:37782 -> 192.168.56.105:5900",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.105",
+        "dest_ip": "192.168.56.104",
+        "user": null,
+        "host": "192.168.56.104",
+        "raw": "06/20/2026-11:58:33.773244  [**] [1:2260000:1] SURICATA Applayer Mismatch protocol both directions [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.105:5900 -> 192.168.56.104:37798",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.836589  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47932 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 11:58:33",
+        "event_type": "SERVICE_PROBE",
+        "source_ip": "192.168.56.104",
+        "dest_ip": "192.168.56.105",
+        "user": null,
+        "host": "192.168.56.105",
+        "raw": "06/20/2026-11:58:33.860616  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 192.168.56.104:47938 -> 192.168.56.105:2121",
+        "severity": "MEDIUM"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:29",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:29 metasploitable sshd[5717]: Failed password for root from 192.168.56.104 port 52748 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:29",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:29 metasploitable sshd[5718]: Failed password for root from 192.168.56.104 port 52766 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:29",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:29 metasploitable sshd[5722]: Failed password for root from 192.168.56.104 port 52772 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:29",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:29 metasploitable sshd[5720]: Failed password for root from 192.168.56.104 port 52750 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:31",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:31 metasploitable sshd[5717]: Failed password for root from 192.168.56.104 port 52748 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:31",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:31 metasploitable sshd[5718]: Failed password for root from 192.168.56.104 port 52766 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:31",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:31 metasploitable sshd[5722]: Failed password for root from 192.168.56.104 port 52772 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:31",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:31 metasploitable sshd[5720]: Failed password for root from 192.168.56.104 port 52750 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:33",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:33 metasploitable sshd[5717]: Failed password for root from 192.168.56.104 port 52748 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:33",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:33 metasploitable sshd[5718]: Failed password for root from 192.168.56.104 port 52766 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:33",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:33 metasploitable sshd[5722]: Failed password for root from 192.168.56.104 port 52772 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:33",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:33 metasploitable sshd[5720]: Failed password for root from 192.168.56.104 port 52750 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:34",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:34 metasploitable sshd[5717]: Failed password for root from 192.168.56.104 port 52748 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:34",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:34 metasploitable sshd[5718]: Failed password for root from 192.168.56.104 port 52766 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:34",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:34 metasploitable sshd[5722]: Failed password for root from 192.168.56.104 port 52772 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:34",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:34 metasploitable sshd[5720]: Failed password for root from 192.168.56.104 port 52750 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:37",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:37 metasploitable sshd[5725]: Failed password for root from 192.168.56.104 port 55242 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:37",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:37 metasploitable sshd[5727]: Failed password for root from 192.168.56.104 port 55244 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:37",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:37 metasploitable sshd[5729]: Failed password for root from 192.168.56.104 port 55256 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:37",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:37 metasploitable sshd[5730]: Failed password for root from 192.168.56.104 port 55264 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:39",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:39 metasploitable sshd[5725]: Failed password for root from 192.168.56.104 port 55242 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:39",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:39 metasploitable sshd[5727]: Failed password for root from 192.168.56.104 port 55244 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:40",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:40 metasploitable sshd[5729]: Failed password for root from 192.168.56.104 port 55256 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:40",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:40 metasploitable sshd[5730]: Failed password for root from 192.168.56.104 port 55264 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:41",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:41 metasploitable sshd[5729]: Failed password for root from 192.168.56.104 port 55256 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:41",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:41 metasploitable sshd[5725]: Failed password for root from 192.168.56.104 port 55242 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:41",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:41 metasploitable sshd[5730]: Failed password for root from 192.168.56.104 port 55264 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:41",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:41 metasploitable sshd[5727]: Failed password for root from 192.168.56.104 port 55244 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:43",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:43 metasploitable sshd[5729]: Failed password for root from 192.168.56.104 port 55256 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:43",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:43 metasploitable sshd[5725]: Failed password for root from 192.168.56.104 port 55242 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:43",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:43 metasploitable sshd[5730]: Failed password for root from 192.168.56.104 port 55264 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:43",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:43 metasploitable sshd[5727]: Failed password for root from 192.168.56.104 port 55244 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:45",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:45 metasploitable sshd[5733]: Failed password for root from 192.168.56.104 port 38804 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:45",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:45 metasploitable sshd[5736]: Failed password for root from 192.168.56.104 port 38818 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:46",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:46 metasploitable sshd[5735]: Failed password for root from 192.168.56.104 port 38808 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:46",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:46 metasploitable sshd[5737]: Failed password for root from 192.168.56.104 port 38824 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:47",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:47 metasploitable sshd[5733]: Failed password for root from 192.168.56.104 port 38804 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:47",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:47 metasploitable sshd[5736]: Failed password for root from 192.168.56.104 port 38818 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:47",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:47 metasploitable sshd[5735]: Failed password for root from 192.168.56.104 port 38808 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:47",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:47 metasploitable sshd[5737]: Failed password for root from 192.168.56.104 port 38824 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:49",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:49 metasploitable sshd[5733]: Failed password for root from 192.168.56.104 port 38804 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:49",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:49 metasploitable sshd[5736]: Failed password for root from 192.168.56.104 port 38818 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:50",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:50 metasploitable sshd[5735]: Failed password for root from 192.168.56.104 port 38808 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:50",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:50 metasploitable sshd[5737]: Failed password for root from 192.168.56.104 port 38824 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:51",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:51 metasploitable sshd[5733]: Failed password for root from 192.168.56.104 port 38804 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:51",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:51 metasploitable sshd[5736]: Failed password for root from 192.168.56.104 port 38818 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:52",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:52 metasploitable sshd[5735]: Failed password for root from 192.168.56.104 port 38808 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:52",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:52 metasploitable sshd[5737]: Failed password for root from 192.168.56.104 port 38824 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:54",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:54 metasploitable sshd[5742]: Failed password for root from 192.168.56.104 port 34720 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:54",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:54 metasploitable sshd[5744]: Failed password for root from 192.168.56.104 port 34728 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:54",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:54 metasploitable sshd[5746]: Failed password for root from 192.168.56.104 port 34740 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:43:54",
+        "event_type": "SSH_FAILED_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "root",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:43:54 metasploitable sshd[5748]: Failed password for root from 192.168.56.104 port 34752 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:44:04",
+        "event_type": "SSH_SUCCESS_LOGIN",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:44:04 metasploitable sshd[5750]: Accepted password for msfadmin from 192.168.56.104 port 52666 ssh2",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:44:04",
+        "event_type": "NEW_CONNECTION",
+        "source_ip": null,
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:44:04 metasploitable sshd[5752]: pam_unix(sshd:session): session opened for user msfadmin by (uid=0)",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:44:16",
+        "event_type": "SUDO_EXECUTION",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:44:16 metasploitable sudo: msfadmin : TTY=pts/1 ; PWD=/home/msfadmin ; USER=root ; COMMAND=/usr/bin/whoami",
+        "severity": "LOW"
+    },
+    {
+        "timestamp": "2026-06-20 10:44:29",
+        "event_type": "USER_SWITCH",
+        "source_ip": "192.168.56.104",
+        "dest_ip": null,
+        "user": "msfadmin",
+        "host": "metasploitable",
+        "raw": "Jun 20 10:44:29 metasploitable su[5755]: Successful su for root by msfadmin",
+        "severity": "LOW"
+    }
+]
