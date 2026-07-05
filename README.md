@@ -51,7 +51,7 @@ Then open `http://localhost:5000` (or your configured port) to view the dashboar
 
 ## 📸 Screenshots
 
-Move to Aegis/docs/screenshots
+[Click to see screenshots](Aegis/docs/screenshots)
 
 ## 🔒 Notes
 
