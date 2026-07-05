@@ -1,231 +1,58 @@
-# Aegis — Incident Reconstruction System
+# Aegis — Real-Time Incident Reconstruction System
 
-> Most security tools tell you *what* happened. Aegis tells you *what it means*.
+## 📌 Description
 
----
+Aegis is a security tool that reconstructs multi-stage attack incidents from raw, disconnected log data. Instead of surfacing individual alerts from `auth.log` and Suricata one at a time, Aegis correlates related events — e.g., a brute-force SSH login followed by privilege escalation — into a single incident with a plain-English narrative, generated entirely on-host by a local LLM.
 
-## The Problem
+Built and tested against a Kali Linux attacker / Metasploitable 2 target lab setup.
 
-When a system is attacked, logs capture individual events — not stories.
+## 🛠️ Features
 
-A brute force attempt, a successful login, and a privilege escalation are three
-separate log lines. A human analyst connects them into one incident. Aegis does
-this automatically.
+- **Correlation engine** — attack chains (e.g., brute-force login → privilege escalation, reconnaissance → successful access) are defined as structured data rather than hardcoded rules, so new patterns can be added without new detection logic per pattern. Detects 5 verified attack chains out of the box.
+- **SessionTracker** — propagates source IPs from SSH login events onto downstream `auth.log` events (sudo execution, user switching) that don't natively carry an IP, enabling accurate cross-event correlation.
+- **On-host LLM narratives** — uses a local Ollama model (`qwen2.5:1.5b`) to auto-generate plain-English incident summaries. No external API calls and no log data ever leaves the machine — a deliberate design choice given the sensitivity of the data.
+- **Live dashboard** — a Flask-based web UI for real-time visualization of reconstructed incidents, attack timelines, and severity.
 
-**Traditional monitoring:**
-```
-10:14:05  Failed password for root from 192.168.56.104
-10:14:06  Failed password for root from 192.168.56.104
-...×40
-10:15:11  Accepted password for msfadmin from 192.168.56.104
-10:15:23  sudo: msfadmin : COMMAND=/usr/bin/whoami
-```
-Result: 43 separate low-priority alerts.
+## 🧱 Tech Stack
 
-**Aegis reconstruction:**
-```
-INCIDENT — Brute Force Login Followed by Privilege Escalation
-Severity  : CRITICAL
-Source IP : 192.168.56.104
-Duration  : 66 seconds
+Python · Flask · Suricata · Ollama (qwen2.5:1.5b) · Kali Linux · Metasploitable 2
 
-An attacker at 192.168.56.104 launched a sustained brute force attack
-against the SSH service, generating 40 failed authentication attempts
-before successfully compromising the root account. Within 12 seconds
-of gaining access, the attacker executed a privileged command via sudo,
-confirming post-compromise privilege escalation.
-```
-Result: One structured incident, one narrative, one timeline.
+## ⚙️ How It Works
 
----
+1. Suricata monitors network traffic and writes alerts (EVE JSON).
+2. Aegis tails `auth.log` and Suricata's alert feed in parallel.
+3. Events are matched against structured attack-chain definitions; SessionTracker fills in missing IP context across related `auth.log` lines.
+4. When a chain is completed, Aegis bundles the matching events into a single incident object and asks the local LLM to summarize it in plain English.
+5. The Flask dashboard renders the incident list, timeline, and severity in real time.
 
-## How It Works
+## 🚀 Usage
 
-```
-Metasploitable auth.log                Suricata fast.log
-        │                                      │
-        ▼                                      ▼
-Remote Log Reader                    Suricata Log Reader
-        │                                      │
-        └──────────────────┬───────────────────┘
-                           ▼
-                    Auth / Suricata Parser
-                           │
-                           ▼
-                    Session Tracker
-               (enriches events with source IP)
-                           │
-                           ▼
-                      Event Store
-                   data/events.json
-                           │
-                           ▼
-               Reconstruction Engine
-            (generic, data-driven chain matching)
-                           │
-                           ▼
-                    Incident Store
-                 data/incidents.json
-                           │
-                           ▼
-                    AI Narrator
-              (Ollama + qwen2.5:1.5b, local)
-                           │
-                           ▼
-                  Flask API + Dashboard
-                    localhost:5000
-```
-
----
-
-## Attack Chains Detected
-
-| Chain | Severity | Data Sources |
-|-------|----------|--------------|
-| Brute Force Login → Privilege Escalation | CRITICAL | auth.log |
-| Reconnaissance → Brute Force Attempt | HIGH | Suricata + auth.log |
-| Reconnaissance → Successful Access | HIGH | Suricata + auth.log |
-| Login → User Switch (su) | MEDIUM | auth.log |
-| Reconnaissance Activity | MEDIUM | Suricata |
-
-All chains are defined as data in `engine/chain_rules.py` — adding a new
-pattern requires no changes to the engine code.
-
----
-
-## Setup
-
-**Requirements:** Kali Linux, Metasploitable 2 (VirtualBox/VMware),
-Python 3.10+
-
-### 1. Clone and install
+> Adjust paths/commands below to match your actual entrypoint and config file names in the repo.
 
 ```bash
-git clone <repository-url>
-cd aegis
+# 1. Clone the repo
+git clone https://github.com/HSR-009/Aegis.git
+cd Aegis
+
+# 2. Install dependencies
 pip install -r requirements.txt
-```
 
-### 2. Install Ollama and pull the model
-
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
+# 3. Make sure Ollama is running locally with the model pulled
 ollama pull qwen2.5:1.5b
+
+# 4. Point Aegis at your auth.log and Suricata eve.json (see config)
+#    e.g. edit config.py or .env with the correct paths
+
+# 5. Run the app
+python app.py
 ```
 
-### 3. Ensure SSH password authentication is enabled
+Then open `http://localhost:5000` (or your configured port) to view the dashboard.
 
-Aegis detects successful SSH logins by monitoring authentication logs.
-For the demonstration, use password-based SSH authentication to generate
-`SSH_SUCCESS_LOGIN` events.
-```
+## 📸 Screenshots
 
-### 4. Start Suricata
+Move to AEGIS/docs/Screenshots
 
-```bash
-sudo suricata -i eth1 -l /var/log/suricata/ -D
-```
+## 🔒 Notes
 
-### 5. Start Aegis
-
-```bash
-python3 main.py
-```
-
-Open `http://localhost:5000` in your browser.
-
-### 6. Run the attack simulation
-
-```bash
-./simulate/attack_sim.sh
-```
-
----
-
-## Why the Design Decisions Matter
-
-**Generic correlation engine, not hardcoded detection**
-Attack chains are defined as structured data in `chain_rules.py`. The
-`match_chain()` function evaluates any chain definition against the event
-stream — adding a new attack pattern means adding a dictionary entry,
-not writing detection code.
-
-**Session-aware IP enrichment**
-Auth.log events like `SUDO_EXECUTION` and `USER_SWITCH` don't carry a
-source IP. `SessionTracker` propagates the source IP from the preceding
-`SSH_SUCCESS_LOGIN` onto these events, making source-IP-based chain
-linking work correctly across event types.
-
-**Local LLM, no external dependencies**
-Ollama runs entirely on the local machine. No API keys, no internet
-requirement, no data leaving the host — appropriate for a security tool
-processing potentially sensitive log data.
-
-**Reconstruction over alerting**
-Aegis does not generate alerts for individual events. It waits until a
-complete attack sequence is detected, then produces a single structured
-incident. This is why it can write a coherent narrative — by the time
-the narrator runs, the full context of the attack is known.
-
----
-
-## Known Limitations
-
-- Rule-based detection: Aegis matches predefined patterns. Novel attack
-  techniques not covered by the five chain rules will not be detected.
-
-- The `any_order` stage matcher is slightly permissive — it can match
-  reconnaissance events that appear within the time window regardless of
-  strict ordering relative to subsequent stages. This does not affect
-  correctness in controlled lab environments.
-
-- `events.json` grows unbounded during long sessions. Log rotation is
-  a planned improvement.
-
-- Narrative generation using `qwen2.5:1.5b` occasionally produces
-  imprecise summaries. A model evaluation pass comparing multiple local
-  models is planned as a post-completion optimization.
-
----
-
-## Project Structure
-
-```
-aegis/
-├── api/                  Flask API (events, incidents endpoints)
-├── dashboard/            Web UI (HTML, CSS, JS)
-├── data/                 Runtime data (events.json, incidents.json)
-├── docs/                 Architecture documentation and screenshots
-├── engine/               Correlation engine and chain definitions
-├── narrator/             Ollama integration for narrative generation
-├── parser/               Log parsers, readers, session tracker
-├── simulate/             Guided attack simulation script
-├── tests/                Unit and integration tests
-└── main.py               Single entry point — starts everything
-```
-
----
-
-## Tech Stack
-
-Python · Flask · Suricata · Ollama (qwen2.5:1.5b) · HTML · CSS · JavaScript · Kali Linux · Metasploitable 2
-
----
-
-## Planned Improvements
-
-- MITRE ATT&CK technique mapping per detected chain
-- Incident export as structured report (PDF/JSON)
-- Optional SQLite backend for larger deployments while retaining
-  JSON storage for lightweight local usage
-- Multi-host monitoring support
-- Docker deployment for easier setup
-
----
-
-## Author
-
-Built as a cybersecurity portfolio project.
-
-`raoharshrajsingh009@gmail.com`
-[LinkedIn](https://linkedin.com/in/hsr009) · [GitHub](https://github.com/HSR-009)
+This is a lab/learning project built against a controlled Kali Linux ↔ Metasploitable 2 environment. It is not intended for production use without further hardening and testing.
