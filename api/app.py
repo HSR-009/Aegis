@@ -2,39 +2,39 @@
 
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
-import json
 import os
+
+from engine.incident_store import INCIDENTS_PATH, load_incidents
+from engine.json_storage import StorageError
+from parser.event_store import EVENT_FILE, load_events
 
 app = Flask(__name__, static_folder=None)
 CORS(app)
 
-EVENTS_PATH = "data/events.json"
-INCIDENTS_PATH = "data/incidents.json"
+EVENTS_PATH = EVENT_FILE
 
 
-def load_json(path):
-    if not os.path.exists(path):
-        return []
-    with open(path) as f:
-        return json.load(f)
+@app.errorhandler(StorageError)
+def handle_storage_error(exc):
+    return jsonify({"error": "storage_unavailable", "detail": str(exc)}), 503
 
 
 @app.route("/api/events")
 def get_events():
-    events = load_json(EVENTS_PATH)
+    events = load_events(EVENTS_PATH)
     # return most recent 100, newest first
     return jsonify(events[-100:][::-1])
 
 
 @app.route("/api/incidents")
 def get_incidents():
-    incidents = load_json(INCIDENTS_PATH)
+    incidents = load_incidents(INCIDENTS_PATH, include_suppressed=False)
     return jsonify(incidents[::-1])  # newest first
 
 
 @app.route("/api/incidents/<incident_id>")
 def get_incident(incident_id):
-    incidents = load_json(INCIDENTS_PATH)
+    incidents = load_incidents(INCIDENTS_PATH, include_suppressed=True)
     match = next((i for i in incidents if i["id"] == incident_id), None)
     if match:
         return jsonify(match)
@@ -43,8 +43,8 @@ def get_incident(incident_id):
 
 @app.route("/api/status")
 def get_status():
-    events = load_json(EVENTS_PATH)
-    incidents = load_json(INCIDENTS_PATH)
+    events = load_events(EVENTS_PATH)
+    incidents = load_incidents(INCIDENTS_PATH, include_suppressed=False)
     return jsonify({
         "total_events": len(events),
         "total_incidents": len(incidents),

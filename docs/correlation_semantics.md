@@ -1,8 +1,8 @@
-# Aegis Correlation Semantics (v1.1 — Milestone 1)
+# Aegis Correlation Semantics (v1.1)
 
 This document defines the implemented detection rule requirements, ordering rules,
-time-window enforcement, identity strategy, equal-timestamp handling, and known
-limitations in Aegis v1.1 Milestone 1.
+time-window enforcement, identity strategy, equal-timestamp handling, incident
+lifecycle, suppression policy, late-event policy, and known limitations.
 
 ## 1. Detection Rules
 
@@ -34,60 +34,100 @@ events never look ahead to retroactively complete an earlier stage.
 ## 2. Ordering, Context, and Time Windows
 
 - **Target host scoping:** Events are grouped by `(canonical_target_host, link_key)`
-  where `canonical_target_host` resolves `dest_ip` (when present) or `host` using
-  an optional caller-supplied `host_aliases` map (no target IPs are hardcoded).
-  Events from different target hosts never correlate into a single incident.
-- **Account & IP continuity:**
-  - `brute_force_privesc` requires Stage 2 (`SUDO_EXECUTION`) to match the account
-    authenticated in Stage 1 (`SSH_SUCCESS_LOGIN`), preventing unrelated users
-    behind the same IP from being combined.
-  - `privesc_via_user_switch` rejects conflicting observed `source_ip` values while
-    never fabricating missing `source_ip` fields on `USER_SWITCH` events.
+  using an optional caller-supplied `host_aliases` map (no target IPs hardcoded).
+- **Account & IP continuity:** `brute_force_privesc` enforces Stage 1→2 account
+  continuity; `privesc_via_user_switch` rejects conflicting observed `source_ip`
+  values without fabricating missing `source_ip` fields.
 - **Window anchoring and boundary:** The correlation window starts at the first
-  qualifying event of Stage 0 (unrelated earlier events never anchor the window)
-  and applies inclusively through the last required event
-  (`last_timestamp <= anchor_timestamp + time_window_seconds`).
-- **Event reuse:** An event index may be used at most once inside a single match,
-  including when multiple requirements share the same `event_type`.
-- **Multiple independent matches:** `match_all_chains()` and
-  `reconstruct_incidents()` continue scanning past each completed match to detect
-  subsequent independent sequences from the same source or user. `match_chain()`
-  remains available as a backward-compatible single-match wrapper.
+  qualifying event of Stage 0 (`window_deadline = start_time + time_window_seconds`)
+  and is inclusive through the last required event. Additional evidence never
+  extends `window_deadline`.
+- **Equal-timestamp handling:** Events sort deterministically by
+  `(timestamp, event_id)`. Equal timestamps are allowed **within the same stage**
+  (`equal_timestamp_within_stage: true`) but never imply ordering across distinct
+  consecutive stages (`stage[k+1].timestamp > stage[k].end_time`).
 
-## 3. Equal-Timestamp Handling
+## 3. Identity Strategy
 
-- Within each group, events are sorted deterministically by
-  `(timestamp, event_id)`.
-- Equal timestamps **are permitted within the same stage** (for example, multiple
-  `SSH_FAILED_LOGIN` records logged within the same second) and recorded via
-  `equal_timestamp_within_stage: true`.
-- Equal timestamps **never establish ordering across distinct consecutive stages**:
-  every event in stage `k + 1` must satisfy `timestamp > stage_k_end_time`.
+- **Event IDs (`engine/identity.py`):** Deterministic `evt_<16 hex>` IDs derived
+  from SHA-256 of `(occurrence, canonical_fields)`. Identical independent events
+  receive distinct IDs and are never deduplicated. Legacy records without IDs
+  receive reproducible fallback IDs on load without rewriting files on disk.
+- **Incident IDs (`engine/identity.py`):** Deterministic `inc_<16 hex>` IDs derived
+  from `(chain_id, normalized_context_key, sorted_initial_event_ids)`. Additional
+  supporting evidence never changes an established incident ID.
 
-## 4. Identity Strategy
+## 4. Incident Lifecycle (`engine/incident_lifecycle.py`)
 
-- **Event IDs (`engine/identity.py`):**
-  - Newly persisted events receive a unique deterministic ID (`evt_<16 hex>`)
-    derived from SHA-256 of `(occurrence, canonical_fields)` before writing to
-    storage. Existing `event_id` values are preserved unchanged.
-  - Legacy datasets lacking `event_id` receive reproducible fallback IDs based on
-    record fields and 0-based occurrence order in the original dataset without
-    rewriting source files.
-  - Independently occurring identical events are preserved with distinct IDs and
-    are never deduplicated by timestamp or content alone.
-- **Incident IDs (`engine/identity.py`):**
-  - Deterministic SHA-256 identifiers (`inc_<16 hex>`) derived from
-    `(chain_id, normalized_context_key, sorted_initial_event_ids)`.
-  - Additional supporting evidence does not alter an established incident ID.
+Incidents carry two independent lifecycle concepts:
 
-## 5. Remaining Limitations (Deferred Beyond Milestone 1)
+- **`status`**: `"open"` or `"closed"`.
+- **Suppression metadata**: `suppressed` (`bool`) and `suppressed_by` (sorted list
+  of parent incident IDs).
 
-- Incident growth persistence, window-based incident closure, late-event
-  persistence policy, standalone `recon_only` overlap suppression, and removal of
-  double persistence in `run_engine()`/`main.py` are deferred to the next task.
-- Concurrent JSON file locking and atomic replacement, hardened auth/Suricata
-  parsing, session attribution provenance, API/dashboard security hardening, and
-  deterministic narration belong to Milestones 2 and 3.
-- Sub-second precision in `auth.log` is unavailable from syslog timestamps, so
-  distinct stages occurring within the same wall-clock second are conservatively
-  rejected rather than assumed ordered.
+Evidence fields separate:
+
+- `initial_event_ids`: minimal qualifying events that created the incident.
+- `supporting_event_ids`: later qualifying events attached while the incident was open.
+- `observed_event_counts`: actual observed count per `event_type`.
+- `required_event_counts`: rule minimum requirements per stage.
+
+### Supporting Evidence vs Independent Incidents
+
+1. Events already owned (`initial_event_ids` ∪ `supporting_event_ids`) by existing
+   incidents of a given rule are claimed for that rule before searching for new
+   candidates.
+2. Fresh unclaimed events that form a complete sequence produce a **distinct**
+   incident with a new `id`, even from the same source and within an overlapping
+   window.
+3. Remaining unclaimed events attach as supporting evidence to an **open** incident
+   only when they match the rule's enrichable post-stage event types, target host,
+   link key, account/IP constraints, and original `[start_time, window_deadline]`.
+   (`recon_to_bruteforce`: `SSH_FAILED_LOGIN`; `recon_to_access`: `SSH_SUCCESS_LOGIN`;
+   `brute_force_privesc`: `SUDO_EXECUTION`; `privesc_via_user_switch`: `USER_SWITCH`.)
+4. If an event ambiguously matches more than one open incident of the same rule, it
+   is conservatively left unattached rather than guessed.
+5. `recon_only` is not enriched with additional recon events so unrelated scans stay
+   independent.
+
+### Closure and `reference_time`
+
+- Callers inject `reference_time` explicitly. For offline replay (`reference_time=None`),
+  it is derived deterministically from dataset/incident timestamps without consulting
+  the system clock.
+- Mixing timezone-aware and naive datetimes raises `ValueError`.
+- An open incident closes (`status="closed"`, `closed_at=reference_time`) when
+  `reference_time > window_deadline`, even when no new events arrive.
+- Closed incidents remain immutable except for suppression presentation/audit
+  metadata (`suppressed`, `suppressed_by`) if a superseding larger incident forms
+  later.
+
+## 5. Reconnaissance Overlap Suppression
+
+- A `recon_only` incident is marked `suppressed=True` with `suppressed_by=[...]`
+  if and only if its **entire** event ID set is a subset of a qualifying
+  `recon_to_bruteforce` or `recon_to_access` incident.
+- Partially overlapping `recon_only` groups and independent reconnaissance remain
+  unsuppressed and visible.
+- Suppressed incidents remain stored for auditability and are excluded from default
+  API incident listings (`/api/incidents`) and `/api/status` counts. Direct lookup
+  via `/api/incidents/<id>` retains audit access.
+
+## 6. Late-Event Policy
+
+- Late events inside an **open** incident's original window attach as supporting
+  evidence without changing `id` or `window_deadline`.
+- Late events targeting an already **closed** incident neither modify it nor
+  reconstruct a duplicate incident (existing incident events remain claimed per rule).
+- Repeated runs with identical inputs and `reference_time` are idempotent and produce
+  zero disk writes.
+
+## 7. Single Persistence Path & Remaining Limitations
+
+- `engine/reconstruction_engine.py` is pure (reconstructs candidates only).
+- `engine/incident_store.reconcile_and_persist_incidents()` performs reconciliation
+  and persistence in one atomic transaction without invoking Ollama.
+- Hardened parsing, session attribution provenance, API/dashboard security updates,
+  and deterministic narration belong to later milestones.
+- `auth.log` timestamps have 1-second resolution, so distinct stages sharing the
+  exact same second are conservatively rejected.

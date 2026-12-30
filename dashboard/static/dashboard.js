@@ -66,7 +66,7 @@ async function fetchIncidents() {
                 <div class="text-xs text-gray-300 leading-relaxed">
                     ${inc.narrative
                         ? inc.narrative.slice(0, 150) + (inc.narrative.length > 150 ? '...' : '')
-                        : '<span class="text-gray-600 italic">Generating narrative...</span>'}
+                        : '<span class="text-gray-600 italic">No narrative available.</span>'}
                 </div>
             </div>
         `).join('');

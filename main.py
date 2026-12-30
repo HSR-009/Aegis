@@ -2,14 +2,14 @@
 import threading
 import time
 import os
+from datetime import datetime
 from parser.remote_log_reader import stream_logs
 from parser.suricata_log_reader import start_suricata_reader
 from parser.auth_parser import parse_auth_line
 from parser.suricata_parser import parse_suricata_line
-from parser.event_store import save_event
+from parser.event_store import load_events, save_event
 from parser.session_tracker import SessionTracker
-from engine.reconstruction_engine import run_engine
-from engine.incident_store import add_incident
+from engine.incident_store import reconcile_and_persist_incidents
 from api.app import app
 
 METASPLOITABLE_HOST = "192.168.56.105"
@@ -59,11 +59,15 @@ def run_engine_loop():
     print("[Engine] Starting correlation loop...")
     while True:
         try:
-            incidents = run_engine()
-            for inc in incidents:
-                added = add_incident(inc)
-                if added:
-                    print(f"  [INCIDENT] {inc['chain_id']} - {inc['severity']}")
+            events = load_events()
+            result = reconcile_and_persist_incidents(
+                events,
+                reference_time=datetime.now(),
+            )
+            for inc in result.created:
+                print(f"  [INCIDENT] {inc['chain_id']} - {inc['severity']} ({inc['id']})")
+            if result.updated or result.closed or result.suppressed:
+                print(f"  [LIFECYCLE] {result.counts()}")
         except Exception as e:
             print(f"  [Engine ERROR] {e}")
         time.sleep(ENGINE_INTERVAL)

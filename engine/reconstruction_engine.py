@@ -10,7 +10,6 @@ from typing import Any, Iterable, Mapping, Optional
 
 from engine.chain_rules import ATTACK_CHAINS
 from engine.identity import assign_event_ids, compute_incident_id
-from engine.incident_store import add_incident
 
 _SESSION_USER_PRIORITY = (
     "SSH_SUCCESS_LOGIN",
@@ -669,11 +668,6 @@ def run_engine(
     *,
     host_aliases: Optional[Mapping[str, str]] = None,
 ) -> list[dict[str, Any]]:
+    """Load events and reconstruct candidate incidents without persisting."""
     events = load_events(events_path)
-    incidents = reconstruct_incidents(events, host_aliases=host_aliases)
-
-    for incident in incidents:
-        # Save to incidents.json (duplicate-safe)
-        add_incident(incident)
-
-    return incidents
+    return reconstruct_incidents(events, host_aliases=host_aliases)

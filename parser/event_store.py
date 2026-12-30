@@ -1,13 +1,16 @@
-import json
+"""Thread-safe JSON persistence for normalized Aegis events."""
+
+from __future__ import annotations
+
 from pathlib import Path
 
 from engine.identity import assign_event_ids, next_event_id
-
+from engine.json_storage import read_json_list, transact_json_list
 
 EVENT_FILE = "data/events.json"
 
 
-def _event_to_dict(event):
+def _event_to_dict(event) -> dict:
     return {
         "event_id": event.event_id,
         "timestamp": event.timestamp.isoformat(),
@@ -21,40 +24,31 @@ def _event_to_dict(event):
     }
 
 
-def load_events(path=EVENT_FILE):
-    event_path = Path(path)
-    if not event_path.exists():
-        return []
+def load_events(path: str | Path = EVENT_FILE) -> list[dict]:
+    """Load a consistent snapshot of events and assign fallback IDs if missing.
 
-    with event_path.open("r", encoding="utf-8") as f:
-        try:
-            raw_events = json.load(f)
-        except json.JSONDecodeError:
-            return []
-
+    Malformed JSON raises `CorruptedStorageError` instead of returning an empty list.
+    Legacy files on disk are never rewritten.
+    """
+    raw_events = read_json_list(path)
     return assign_event_ids(raw_events)
 
 
-def save_event(event, path=EVENT_FILE):
-    event_path = Path(path)
-    event_path.parent.mkdir(parents=True, exist_ok=True)
+def save_event(event, path: str | Path = EVENT_FILE) -> dict:
+    """Persist a single event atomically inside a thread-safe transaction.
 
-    events = []
-    if event_path.exists():
-        with event_path.open("r", encoding="utf-8") as f:
-            try:
-                events = json.load(f)
-            except json.JSONDecodeError:
-                events = []
+    Preserves explicit `event_id` values and assigns a unique deterministic ID
+    when absent. Never deduplicates independent events by timestamp or content.
+    """
+    def _append(events: list[dict]):
+        event_dict = _event_to_dict(event)
+        if not event_dict["event_id"]:
+            event_dict["event_id"] = next_event_id(event_dict, events)
+        updated = list(events)
+        updated.append(event_dict)
+        return updated, event_dict, True
 
-    event_dict = _event_to_dict(event)
-    if not event_dict["event_id"]:
-        event_dict["event_id"] = next_event_id(event_dict, events)
-        event.event_id = event_dict["event_id"]
-
-    events.append(event_dict)
-
-    with event_path.open("w", encoding="utf-8") as f:
-        json.dump(events, f, indent=4)
-
-    return event_dict
+    saved = transact_json_list(path, _append, indent=4)
+    if not event.event_id:
+        event.event_id = saved["event_id"]
+    return saved
