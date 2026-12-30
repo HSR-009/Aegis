@@ -3,38 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aegis — Incident Reconstruction</title>
+    <title>Aegis — Security Incident Reconstruction</title>
     <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body>
     <header class="app-header">
-        <div>
+        <div class="brand-group">
             <span class="brand-title">AEGIS</span>
-            <span class="brand-subtitle">// Incident Reconstruction System</span>
+            <span class="brand-subtitle">Security Incident Reconstruction</span>
         </div>
-        <div id="status-bar" class="status-bar">Connecting...</div>
+        <div class="header-status">
+            <span id="mode-badge" class="mode-badge mode-unknown">Connecting</span>
+            <span id="connection-status" class="connection-status">Loading status...</span>
+        </div>
     </header>
 
+    <section class="summary-bar" aria-label="Monitoring summary">
+        <div class="stat-item">
+            <span class="stat-label">Normalized Events</span>
+            <span id="stat-events" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Visible Incidents</span>
+            <span id="stat-incidents" class="stat-value">—</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Critical</span>
+            <span id="stat-critical" class="stat-value stat-critical">—</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">High</span>
+            <span id="stat-high" class="stat-value stat-high">—</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Open</span>
+            <span id="stat-open" class="stat-value">—</span>
+        </div>
+        <div id="demo-banner" class="demo-banner hidden"></div>
+    </section>
+
     <main class="main-grid">
-        <section class="panel panel-left">
-            <div class="panel-title">Live Event Feed</div>
+        <section class="panel panel-events" aria-label="Normalized Event Feed">
+            <div class="panel-header">
+                <h1 class="panel-title">Normalized Event Feed</h1>
+                <span id="event-feed-meta" class="panel-meta">Loading...</span>
+            </div>
             <div id="event-feed" class="panel-body event-feed">
-                <div class="empty-state">Waiting for events...</div>
+                <div class="empty-state">Loading events...</div>
             </div>
         </section>
 
-        <section class="panel">
-            <div class="panel-title">Reconstructed Incidents</div>
+        <section class="panel panel-incidents" aria-label="Reconstructed Incidents">
+            <div class="panel-header">
+                <h1 class="panel-title">Reconstructed Incidents</h1>
+                <span id="incident-list-meta" class="panel-meta">Loading...</span>
+            </div>
             <div id="incident-list" class="panel-body incident-list">
-                <div class="empty-state">No incidents detected yet.</div>
+                <div class="empty-state">Loading incidents...</div>
             </div>
         </section>
     </main>
 
     <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-dialog">
-            <div id="modal-content"></div>
-            <button id="modal-close-btn" type="button" class="btn-close">Close</button>
+        <div id="modal-dialog" class="modal-dialog" tabindex="-1">
+            <div class="modal-topbar">
+                <span class="modal-kicker">Incident Investigation</span>
+                <button id="modal-close-top" type="button" class="btn-close-icon" aria-label="Close investigation">Close</button>
+            </div>
+            <div id="modal-content" class="modal-content"></div>
+            <div class="modal-footer">
+                <button id="modal-close-btn" type="button" class="btn-close">Close Investigation</button>
+            </div>
         </div>
     </div>
 

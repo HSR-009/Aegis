@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+import hashlib
 from typing import Mapping, Optional
 
 from engine.reconstruction_engine import normalize_host
@@ -14,6 +15,7 @@ _ATTRIBUTION_EVENTS = ("SUDO_EXECUTION", "USER_SWITCH")
 
 @dataclass
 class SessionRecord:
+    session_id: str
     host: str
     user: str
     source_ip: str
@@ -27,16 +29,24 @@ def _ensure_comparable(a: datetime, b: datetime) -> bool:
     return (a.tzinfo is None) == (b.tzinfo is None)
 
 
+def _compute_session_id(
+    host: str, user: str, source_ip: str, started_at: datetime, ssh_pid: Optional[int], seq: int
+) -> str:
+    raw = f"{host}|{user}|{source_ip}|{started_at.isoformat()}|{ssh_pid}|{seq}"
+    return "sess_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
 class SessionTracker:
     """Tracks valid active SSH sessions per (canonical_host, username).
 
-    Attribution provenance values:
-    - "observed": source IP recorded directly on the event.
-    - "inferred": uniquely matched to a single unexpired active session.
-    - "unknown": no valid session or multiple ambiguous session candidates.
+    Distinguishes:
+    - source_ip_origin: "observed", "inferred", or "unknown"
+    - metadata["session_attribution"]:
+      "direct", "unique_session", "ambiguous_same_ip",
+      "ambiguous_multi_ip", or "none"
 
-    Never arbitrarily selects the latest login when multiple distinct source
-    addresses remain plausible, and never assumes a sudo PID matches an SSH PID.
+    Multiple simultaneous sessions for the same user/host are treated as
+    ambiguous even when they share the same source IP.
     """
 
     def __init__(
@@ -48,6 +58,7 @@ class SessionTracker:
         self.session_ttl_seconds = int(session_ttl_seconds)
         self.host_aliases = dict(host_aliases) if host_aliases else {}
         self._sessions: dict[tuple[str, str], list[SessionRecord]] = {}
+        self._seq = 0
 
     def _canonical_host(self, host: Optional[str]) -> Optional[str]:
         return normalize_host(host, host_aliases=self.host_aliases)
@@ -72,8 +83,13 @@ class SessionTracker:
 
         if event.event_type == "SSH_SUCCESS_LOGIN" and event.source_ip:
             self._expire_stale(key, event.timestamp)
+            self._seq += 1
+            session_id = _compute_session_id(
+                host, event.user, event.source_ip, event.timestamp, event.pid, self._seq
+            )
             self._sessions.setdefault(key, []).append(
                 SessionRecord(
+                    session_id=session_id,
                     host=host,
                     user=event.user,
                     source_ip=event.source_ip,
@@ -99,7 +115,6 @@ class SessionTracker:
             if not active:
                 return
 
-            # Prefer exact SSH PID match when available.
             if event.pid is not None:
                 pid_matches = [r for r in active if r.ssh_pid == event.pid]
                 if pid_matches:
@@ -128,15 +143,19 @@ class SessionTracker:
             for r in records
             if r.active
             and _ensure_comparable(event.timestamp, r.started_at)
-            and 0 <= (event.timestamp - r.started_at).total_seconds() <= self.session_ttl_seconds
+            and 0
+            <= (event.timestamp - r.started_at).total_seconds()
+            <= self.session_ttl_seconds
         ]
 
     def enrich(self, event: Event) -> Event:
-        """Annotate event source attribution provenance without fabricating IPs."""
+        """Annotate source attribution and session certainty without fabricating IPs."""
         if event.source_ip:
-            # Preserve directly observed source IP verbatim.
             if not event.source_ip_origin:
                 event.source_ip_origin = "observed"
+            meta = dict(event.metadata) if event.metadata else {}
+            meta.setdefault("session_attribution", "direct")
+            event.metadata = meta
             return event
 
         if event.event_type not in _ATTRIBUTION_EVENTS:
@@ -144,18 +163,33 @@ class SessionTracker:
             return event
 
         candidates = self.active_candidates(event)
-        distinct_ips = sorted({r.source_ip for r in candidates})
+        meta = dict(event.metadata) if event.metadata else {}
 
-        if len(distinct_ips) == 1:
-            event.source_ip = distinct_ips[0]
+        if len(candidates) == 1:
+            session = candidates[0]
+            event.source_ip = session.source_ip
             event.source_ip_origin = "inferred"
+            meta["session_attribution"] = "unique_session"
+            meta["session_id"] = session.session_id
+            meta["candidate_session_count"] = 1
+            event.metadata = meta
             return event
 
         event.source_ip = None
         event.source_ip_origin = "unknown"
-        if len(distinct_ips) > 1:
-            meta = dict(event.metadata) if event.metadata else {}
-            meta["attribution_note"] = "ambiguous_sessions"
-            meta["candidate_source_count"] = len(distinct_ips)
-            event.metadata = meta
+        if len(candidates) == 0:
+            meta["session_attribution"] = "none"
+            meta["candidate_session_count"] = 0
+        else:
+            distinct_ips = sorted({r.source_ip for r in candidates})
+            meta["candidate_session_count"] = len(candidates)
+            if len(distinct_ips) == 1:
+                meta["session_attribution"] = "ambiguous_same_ip"
+                meta["attribution_note"] = "ambiguous_sessions"
+                meta["inferred_source_ip"] = distinct_ips[0]
+            else:
+                meta["session_attribution"] = "ambiguous_multi_ip"
+                meta["attribution_note"] = "ambiguous_sessions"
+                meta["candidate_source_count"] = len(distinct_ips)
+        event.metadata = meta
         return event

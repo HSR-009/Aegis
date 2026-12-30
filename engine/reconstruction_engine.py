@@ -180,6 +180,12 @@ def _event_is_compatible(
         event_ip = event.get("source_ip")
         if event_ip is not None and event_ip != required_source_ip:
             return False
+    # Never allow ambiguous session attribution to complete a rule requiring
+    # session association (even when multiple sessions share one IP).
+    if check_source_ip or required_account is not None:
+        meta = event.get("metadata") or {}
+        if str(meta.get("session_attribution") or "").startswith("ambiguous_"):
+            return False
     return True
 
 

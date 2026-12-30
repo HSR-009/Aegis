@@ -56,7 +56,7 @@ def test_explainability_and_deterministic_narration_for_all_five_rules():
     # 1. recon_only
     r1 = reconcile_incidents([_ev("PORT_SCAN", 0, dest="192.0.2.50", host="192.0.2.50")], [])
     assert r1.created[0]["narrative_source"] == "deterministic"
-    assert "port-scan" in r1.created[0]["narrative"].lower()
+    assert "port scan" in r1.created[0]["narrative"].lower()
 
     # 2. recon_to_bruteforce
     r2_events = [_ev("SERVICE_PROBE", 0)] + [
@@ -65,7 +65,7 @@ def test_explainability_and_deterministic_narration_for_all_five_rules():
     r2 = reconcile_incidents(r2_events, [], reference_time=BASE + timedelta(seconds=60))
     r2_inc = next(i for i in r2.all_incidents if i["chain_id"] == "recon_to_bruteforce")
     assert r2_inc["observed_event_counts"]["SSH_FAILED_LOGIN"] == 4
-    assert "4 failed SSH" in r2_inc["narrative"]
+    assert "four failed SSH" in r2_inc["narrative"]
 
     # 3. recon_to_access
     r3 = reconcile_incidents(
@@ -86,8 +86,8 @@ def test_explainability_and_deterministic_narration_for_all_five_rules():
     r4 = reconcile_incidents(r4_events, [], reference_time=BASE + timedelta(seconds=80))
     r4_inc = next(i for i in r4.all_incidents if i["chain_id"] == "brute_force_privesc")
     assert r4_inc["observed_event_counts"]["SSH_FAILED_LOGIN"] == 7
-    assert "7 failed SSH" in r4_inc["narrative"]
-    assert "inferred from session context" in r4_inc["narrative"]
+    assert "Seven failed SSH" in r4_inc["narrative"]
+    assert any("inferred from a single matching unexpired session" in l for l in r4_inc["limitations"])
     exp4 = r4_inc["explanation"]
     assert exp4["matched_conditions"][0]["required_count"] == 5
     assert exp4["matched_conditions"][0]["observed_count"] == 7
@@ -104,7 +104,7 @@ def test_explainability_and_deterministic_narration_for_all_five_rules():
     )
     r5_inc = r5.all_incidents[0]
     assert "root" in r5_inc["narrative"]
-    assert "unknown" in r5_inc["narrative"]
+    assert any("unknown" in l.lower() for l in r5_inc["limitations"])
 
     # Ensure no unsupported compromise/exploitation claims appear anywhere.
     forbidden = ("compromised", "exfiltration", "credential theft", "ai-generated", "malicious intent")
@@ -238,7 +238,7 @@ def test_end_to_end_offline_pipeline_and_api_response(tmp_path: Path):
     assert "events" not in summary
     assert summary["narrative_source"] == "deterministic"
     assert summary["observed_event_counts"]["SSH_FAILED_LOGIN"] == 7
-    assert "7 failed SSH" in summary["narrative"]
+    assert "Seven failed SSH" in summary["narrative"]
 
     # Detail endpoint exposes structured explanation and evidence.
     detail_resp = client.get(f"/api/incidents/{summary['id']}")
@@ -249,4 +249,4 @@ def test_end_to_end_offline_pipeline_and_api_response(tmp_path: Path):
     assert exp["matched_conditions"][0]["required_count"] == 5
     assert exp["matched_conditions"][0]["observed_count"] == 7
     assert exp["attribution"]["by_event_type"]["SUDO_EXECUTION"] == "inferred"
-    assert "inferred" in detail["narrative"]
+    assert any("inferred" in lim.lower() for lim in detail["limitations"])

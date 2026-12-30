@@ -157,6 +157,14 @@ def _build_limitations(
             "One or more privileged events did not record a direct source IP; "
             "attribution was inferred from a single matching unexpired session."
         )
+    if any(
+        str((e.get("metadata") or {}).get("session_attribution") or "").startswith("ambiguous_")
+        for e in events
+    ):
+        limitations.append(
+            "Multiple simultaneous sessions matched the same user and host; "
+            "session attribution could not be uniquely established."
+        )
     if has_legacy_missing_origin:
         limitations.append(
             "One or more historical event records lack explicit source attribution "
