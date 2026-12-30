@@ -8,7 +8,7 @@ import threading
 import time
 from typing import Optional, Sequence
 
-from api.app import create_app
+from api.app import CollectorHealth, create_app
 from config import AegisConfig, load_config
 from demo.runner import run_demo_server
 from engine.incident_store import reconcile_and_persist_incidents
@@ -20,23 +20,45 @@ from parser.suricata_log_reader import start_suricata_reader
 from parser.suricata_parser import parse_suricata_line
 
 
-def run_auth_reader(config: AegisConfig, tracker: SessionTracker) -> None:
+def run_auth_reader(
+    config: AegisConfig,
+    tracker: SessionTracker,
+    health: Optional[CollectorHealth] = None,
+) -> None:
     print("[Auth Reader] Starting remote log stream...")
+    if health:
+        health.set_status("auth_reader", "running")
     auth_parser = AuthLogParser()
-    for line in stream_logs(config):
-        try:
-            event = auth_parser.parse_line(line)
-            if event:
-                tracker.update(event)
-                event = tracker.enrich(event)
-                save_event(event, path=config.events_path)
-                print(f"  [EVENT] {event.event_type} - {event.source_ip}")
-        except Exception as exc:
-            print(f"  [Auth Reader ERROR] {exc}")
+    try:
+        for line in stream_logs(config):
+            try:
+                event = auth_parser.parse_line(line)
+                if event:
+                    tracker.update(event)
+                    event = tracker.enrich(event)
+                    save_event(event, path=config.events_path)
+                    print(f"  [EVENT] {event.event_type} - {event.source_ip}")
+            except Exception as exc:
+                print(f"  [Auth Reader ERROR] {exc}")
+    except Exception as exc:
+        if health:
+            health.set_status("auth_reader", "error", str(exc))
+        print(f"  [Auth Reader FAILED] {exc}")
 
 
-def run_suricata_reader(config: AegisConfig) -> None:
-    config.validate_live_suricata()
+def run_suricata_reader(
+    config: AegisConfig,
+    health: Optional[CollectorHealth] = None,
+    stop_event: Optional[threading.Event] = None,
+) -> None:
+    try:
+        config.validate_live_suricata()
+    except Exception as exc:
+        if health:
+            health.set_status("suricata_reader", "error", str(exc))
+        print(f"  [Suricata Reader FAILED] {exc}")
+        return
+
     print("[Suricata Reader] Starting...")
 
     def on_line(line: str) -> None:
@@ -48,18 +70,35 @@ def run_suricata_reader(config: AegisConfig) -> None:
         except Exception as exc:
             print(f"  [Suricata Reader ERROR] {exc}")
 
-    observer = start_suricata_reader(config.suricata_log_path, on_line)
     try:
-        while True:
-            time.sleep(1)
+        observer = start_suricata_reader(config.suricata_log_path, on_line)
+    except Exception as exc:
+        if health:
+            health.set_status("suricata_reader", "error", str(exc))
+        print(f"  [Suricata Reader FAILED] {exc}")
+        return
+
+    if health:
+        health.set_status("suricata_reader", "running")
+    try:
+        while stop_event is None or not stop_event.is_set():
+            time.sleep(0.5)
     except KeyboardInterrupt:
+        pass
+    finally:
         observer.stop()
-        observer.join()
+        observer.join(timeout=3)
 
 
-def run_engine_loop(config: AegisConfig) -> None:
+def run_engine_loop(
+    config: AegisConfig,
+    health: Optional[CollectorHealth] = None,
+    stop_event: Optional[threading.Event] = None,
+) -> None:
     print("[Engine] Starting correlation loop...")
-    while True:
+    if health:
+        health.set_status("engine", "running")
+    while stop_event is None or not stop_event.is_set():
         try:
             events = load_events(path=config.events_path)
             result = reconcile_and_persist_incidents(
@@ -68,13 +107,20 @@ def run_engine_loop(config: AegisConfig) -> None:
                 host_aliases=config.host_aliases,
                 reference_time=datetime.now(),
             )
+            if health:
+                health.set_status("engine", "running")
             for inc in result.created:
                 print(f"  [INCIDENT] {inc['chain_id']} - {inc['severity']} ({inc['id']})")
             if result.updated or result.closed or result.suppressed:
                 print(f"  [LIFECYCLE] {result.counts()}")
         except Exception as exc:
+            if health:
+                health.set_status("engine", "error", str(exc))
             print(f"  [Engine ERROR] {exc}")
-        time.sleep(config.engine_interval_seconds)
+        if stop_event is not None:
+            stop_event.wait(config.engine_interval_seconds)
+        else:
+            time.sleep(config.engine_interval_seconds)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -109,6 +155,8 @@ def run_live(port_override: Optional[int] = None) -> None:
     config.validate_live_ssh()
     config.validate_live_suricata()
 
+    health = CollectorHealth()
+    stop_event = threading.Event()
     tracker = SessionTracker(
         session_ttl_seconds=config.session_ttl_seconds,
         host_aliases=config.host_aliases,
@@ -116,24 +164,29 @@ def run_live(port_override: Optional[int] = None) -> None:
     print("[Aegis] Starting live monitoring...")
 
     auth_thread = threading.Thread(
-        target=run_auth_reader, args=(config, tracker), daemon=True
+        target=run_auth_reader, args=(config, tracker, health), daemon=True
     )
     auth_thread.start()
 
     suricata_thread = threading.Thread(
-        target=run_suricata_reader, args=(config,), daemon=True
+        target=run_suricata_reader, args=(config, health, stop_event), daemon=True
     )
     suricata_thread.start()
 
-    engine_thread = threading.Thread(target=run_engine_loop, args=(config,), daemon=True)
+    engine_thread = threading.Thread(
+        target=run_engine_loop, args=(config, health, stop_event), daemon=True
+    )
     engine_thread.start()
 
-    flask_app = create_app(config, app_mode="live")
+    flask_app = create_app(config, app_mode="live", collector_health=health)
     print("[Aegis] All components running.")
     print(f"[Aegis] Dashboard: http://{config.bind_host}:{config.port}")
     print("[Aegis] Press Ctrl+C to stop.\n")
 
-    flask_app.run(host=config.bind_host, port=config.port, debug=False)
+    try:
+        flask_app.run(host=config.bind_host, port=config.port, debug=False)
+    finally:
+        stop_event.set()
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

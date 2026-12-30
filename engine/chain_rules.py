@@ -9,7 +9,7 @@ Stage operators:
 ATTACK_CHAINS = [
     {
         "id": "brute_force_privesc",
-        "name": "Repeated Failed Logins Followed by Successful Login and Sudo Activity",
+        "name": "SSH Failures, Login and Sudo Activity",
         "severity": "CRITICAL",
         "link_by": "source_ip",
         "match_target_host": True,
@@ -23,7 +23,7 @@ ATTACK_CHAINS = [
     },
     {
         "id": "recon_to_bruteforce",
-        "name": "Reconnaissance Followed by Repeated SSH Authentication Failures",
+        "name": "Reconnaissance and SSH Login Failures",
         "severity": "HIGH",
         "link_by": "source_ip",
         "match_target_host": True,
@@ -40,7 +40,7 @@ ATTACK_CHAINS = [
     },
     {
         "id": "recon_to_access",
-        "name": "Reconnaissance Followed by Successful SSH Authentication",
+        "name": "Reconnaissance Followed by SSH Access",
         "severity": "HIGH",
         "link_by": "source_ip",
         "match_target_host": True,
@@ -57,7 +57,7 @@ ATTACK_CHAINS = [
     },
     {
         "id": "privesc_via_user_switch",
-        "name": "Successful SSH Login Followed by User-Switch Activity",
+        "name": "SSH Login and User Switching",
         "severity": "MEDIUM",
         "link_by": "user",
         "match_target_host": True,
@@ -70,7 +70,7 @@ ATTACK_CHAINS = [
     },
     {
         "id": "recon_only",
-        "name": "Reconnaissance Activity Detected",
+        "name": "Reconnaissance Activity",
         "severity": "MEDIUM",
         "link_by": "source_ip",
         "match_target_host": True,

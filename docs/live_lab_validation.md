@@ -1,0 +1,90 @@
+# Aegis v1.1 — Live Laboratory Validation Guide
+
+This guide covers validating Aegis v1.1 in the authorized **Kali Linux +
+Metasploitable 2** laboratory environment. None of the live steps below were
+executed during Windows development.
+
+## Status Summary
+
+- **Verified on Windows 11:** Unit/integration tests, offline `--demo` replay,
+  atomic JSON storage, Flask API security headers, deterministic narration, and
+  mocked collector tests.
+- **Pending Kali Linux validation:** Real SSH `auth.log` streaming, live
+  Suricata `fast.log` watching, end-to-end lab clock alignment, and live
+  shutdown behavior.
+
+## Prerequisites
+
+- Isolated host-only lab network (no internet exposure).
+- Python 3.11+ with `venv`.
+- Existing SSH key with read access to remote `/var/log/auth.log`.
+- Known SSH host key entry in a dedicated `known_hosts` file (do **not**
+  disable host key checking).
+- Suricata running locally on Kali and writing `/var/log/suricata/fast.log`.
+- Synchronized system clocks between Kali and Metasploitable 2 (NTP or manual
+  check before testing; skewed clocks break cross-source time windows).
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Set the following in `.env` (never commit `.env` or private keys):
+
+- `AEGIS_BIND_HOST=127.0.0.1`
+- `AEGIS_PORT=5000`
+- `AEGIS_TARGET_HOST=<target-ip>`
+- `AEGIS_SSH_USER=<ssh-user>`
+- `AEGIS_SSH_KEY_PATH=<path-to-private-key>`
+- `AEGIS_SSH_KNOWN_HOSTS=<path-to-known_hosts>`
+- `AEGIS_REMOTE_AUTH_LOG_PATH=/var/log/auth.log`
+- `AEGIS_SURICATA_LOG_PATH=/var/log/suricata/fast.log`
+- `AEGIS_HOST_ALIASES=<target-ip>=<target-hostname>`
+- `AEGIS_SSH_LEGACY_ALGORITHMS=true` *(only if required by legacy Metasploitable 2 OpenSSH inside the isolated lab)*
+- `AEGIS_OLLAMA_ENABLED=false`
+
+Populate `known_hosts` with the verified target host key before starting Aegis.
+
+## Startup & Health Checks
+
+1. Run automated tests first:
+   ```bash
+   python -m pytest -v
+   ```
+2. Start live monitoring:
+   ```bash
+   python main.py
+   ```
+3. Verify health and API status:
+   ```bash
+   curl -s http://127.0.0.1:5000/api/status
+   ```
+   Confirm `mode` is `"live"`, `status` is `"running"` (not `"degraded"`), and
+   `collectors.auth_reader.status`, `collectors.suricata_reader.status`, and
+   `collectors.engine.status` are all `"running"`.
+4. Open `http://127.0.0.1:5000` and confirm header shows `Live Monitoring`.
+
+## Acceptance Checklist (Authorized Lab Evidence)
+
+- [ ] `recon_only`: Standalone `PORT_SCAN` or `SERVICE_PROBE` appears as `MEDIUM`.
+- [ ] `recon_to_bruteforce`: Recon + ≥3 failed SSH logins creates `HIGH` and suppresses its underlying `recon_only`.
+- [ ] `recon_to_access`: Recon + successful SSH login creates `HIGH` and suppresses its underlying `recon_only`.
+- [ ] `brute_force_privesc`: ≥5 failed logins + login + `sudo` by same session account creates `CRITICAL` with accurate failure count and `inferred` sudo attribution.
+- [ ] `privesc_via_user_switch`: SSH login + `su` preserves source/target accounts and creates `MEDIUM`.
+- [ ] Repeating the same evidence does not duplicate incidents.
+- [ ] Dashboard timeline, rationale, limitations, and supporting evidence render cleanly.
+- [ ] Stopping with `Ctrl+C` exits cleanly and leaves valid JSON files.
+
+## Troubleshooting
+
+- **`status: "degraded"` with `auth_reader: "error"`:** Check SSH error message
+  printed on startup (key permissions `600`, `known_hosts` match, legacy flag
+  for Metasploitable 2 OpenSSH).
+- **No cross-source matches:** Verify `AEGIS_HOST_ALIASES` maps the Suricata
+  `dest_ip` to the hostname recorded in `auth.log`, and verify clock alignment.
+- **No Suricata events:** Confirm Suricata is writing new alerts to the exact
+  path configured in `AEGIS_SURICATA_LOG_PATH`.

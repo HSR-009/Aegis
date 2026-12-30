@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import threading
 from typing import Any, Mapping, Optional
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -20,6 +21,12 @@ DEFAULT_LIMIT = 100
 MAX_LIMIT = 500
 _MAX_EXCERPT_LEN = 240
 _INCIDENT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+
+_SENSITIVE_KEY_TOKENS = ("password", "passwd", "secret", "private_key", "token", "api_key", "credential")
+_SENSITIVE_TEXT_PATTERNS = (
+    re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)\b(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S+"),
+)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DASHBOARD_DIR = os.path.join(BASE_DIR, "dashboard")
@@ -41,6 +48,55 @@ _EVENT_PUBLIC_FIELDS = (
 )
 
 
+class CollectorHealth:
+    """Thread-safe tracker for live collector and engine health status."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._components: dict[str, dict[str, Any]] = {}
+
+    def set_status(self, name: str, status: str, detail: Optional[str] = None) -> None:
+        with self._lock:
+            self._components[name] = {"status": status, "detail": detail}
+
+    def snapshot(self) -> dict[str, dict[str, Any]]:
+        with self._lock:
+            return {k: dict(v) for k, v in self._components.items()}
+
+    def is_degraded(self) -> bool:
+        with self._lock:
+            return any(v["status"] == "error" for v in self._components.values())
+
+
+def _is_sensitive_key(key: str) -> bool:
+    lowered = str(key).lower()
+    return any(tok in lowered for tok in _SENSITIVE_KEY_TOKENS)
+
+
+def _sanitize_metadata(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {
+            str(k): "[redacted]" if _is_sensitive_key(str(k)) else _sanitize_metadata(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_sanitize_metadata(item) for item in value]
+    if isinstance(value, str):
+        return _sanitize_excerpt(value, max_len=_MAX_EXCERPT_LEN)
+    return value
+
+
+def _sanitize_excerpt(raw: str, *, max_len: int = _MAX_EXCERPT_LEN) -> Optional[str]:
+    cleaned = " ".join(raw.strip().split())
+    if not cleaned:
+        return None
+    for pattern in _SENSITIVE_TEXT_PATTERNS:
+        if pattern.search(cleaned):
+            # Omit raw line entirely when sensitive material may be present.
+            return "[omitted: potentially sensitive log content]"
+    return cleaned[:max_len] + "..." if len(cleaned) > max_len else cleaned
+
+
 def _sanitize_event_summary(event: Mapping[str, Any]) -> dict[str, Any]:
     return {field: event.get(field) for field in _EVENT_PUBLIC_FIELDS}
 
@@ -50,24 +106,9 @@ def _sanitize_evidence_event(event: Mapping[str, Any]) -> dict[str, Any]:
     summary["pid"] = event.get("pid")
     summary["process"] = event.get("process")
     meta = event.get("metadata")
-    if isinstance(meta, Mapping):
-        summary["metadata"] = {
-            str(k): v
-            for k, v in meta.items()
-            if str(k) not in {"password", "secret", "private_key", "token"}
-        }
-    else:
-        summary["metadata"] = {}
+    summary["metadata"] = _sanitize_metadata(meta) if isinstance(meta, Mapping) else {}
     raw = event.get("raw")
-    if isinstance(raw, str) and raw.strip():
-        cleaned = " ".join(raw.strip().split())
-        summary["log_excerpt"] = (
-            cleaned[:_MAX_EXCERPT_LEN] + "..."
-            if len(cleaned) > _MAX_EXCERPT_LEN
-            else cleaned
-        )
-    else:
-        summary["log_excerpt"] = None
+    summary["log_excerpt"] = _sanitize_excerpt(raw) if isinstance(raw, str) else None
     return summary
 
 
@@ -146,6 +187,7 @@ def create_app(
     *,
     app_mode: str = "live",
     demo_label: Optional[str] = None,
+    collector_health: Optional[CollectorHealth] = None,
 ) -> Flask:
     """Create a hardened Flask application instance bound to local config."""
     flask_app = Flask(__name__, static_folder=None)
@@ -233,6 +275,16 @@ def create_app(
         visible = [i for i in all_incidents if not i.get("suppressed", False)]
         suppressed_count = len(all_incidents) - len(visible)
 
+        if app_mode == "demo":
+            status_value = "offline_demo"
+            collectors = {}
+        elif collector_health is not None:
+            collectors = collector_health.snapshot()
+            status_value = "degraded" if collector_health.is_degraded() else "running"
+        else:
+            collectors = {}
+            status_value = "running"
+
         return jsonify(
             {
                 "total_events": len(events),
@@ -258,7 +310,8 @@ def create_app(
                 "suppressed_incidents": suppressed_count,
                 "mode": app_mode,
                 "demo_label": demo_label if app_mode == "demo" else None,
-                "status": "offline_demo" if app_mode == "demo" else "running",
+                "status": status_value,
+                "collectors": collectors,
             }
         )
 

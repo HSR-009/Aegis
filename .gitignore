@@ -17,3 +17,7 @@ known_hosts
 data/events.json
 data/incidents.json
 data/last_processed.json
+
+playwright-report/
+test-results/
+.browser-profile/
