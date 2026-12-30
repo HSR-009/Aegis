@@ -11,7 +11,7 @@ EVENT_FILE = "data/events.json"
 
 
 def _event_to_dict(event) -> dict:
-    return {
+    record = {
         "event_id": event.event_id,
         "timestamp": event.timestamp.isoformat(),
         "event_type": event.event_type,
@@ -22,6 +22,21 @@ def _event_to_dict(event) -> dict:
         "raw": event.raw,
         "severity": event.severity,
     }
+    if event.target_user is not None:
+        record["target_user"] = event.target_user
+    if event.auth_method is not None:
+        record["auth_method"] = event.auth_method
+    if event.process is not None:
+        record["process"] = event.process
+    if event.pid is not None:
+        record["pid"] = event.pid
+    if event.source_ip_origin is not None:
+        record["source_ip_origin"] = event.source_ip_origin
+    if event.timestamp_uncertain:
+        record["timestamp_uncertain"] = True
+    if event.metadata:
+        record["metadata"] = dict(event.metadata)
+    return record
 
 
 def load_events(path: str | Path = EVENT_FILE) -> list[dict]:

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any, Iterable, Mapping, Optional
 
 from engine.chain_rules import ATTACK_CHAINS
+from engine.explainability import build_incident_explanation
 from engine.identity import assign_event_ids
 from engine.reconstruction_engine import (
     _stage_operator,
@@ -16,16 +17,19 @@ from engine.reconstruction_engine import (
     get_target_host,
     reconstruct_incidents,
 )
+from narrator.deterministic import generate_deterministic_narrative
 
 SUPPRESSOR_CHAINS = {"recon_to_bruteforce", "recon_to_access"}
 SUPPRESSIBLE_CHAINS = {"recon_only"}
 
 # Event types allowed to enrich an already-open incident after its initial stages.
 # recon_only is intentionally excluded so unrelated recon events stay separate.
+# brute_force_privesc also collects intermediate SSH_FAILED_LOGIN attempts strictly
+# before its Stage 1 SSH_SUCCESS_LOGIN so actual failure counts are never understated.
 _ENRICHABLE_EVENT_TYPES: dict[str, tuple[str, ...]] = {
     "recon_to_bruteforce": ("SSH_FAILED_LOGIN",),
     "recon_to_access": ("SSH_SUCCESS_LOGIN",),
-    "brute_force_privesc": ("SUDO_EXECUTION",),
+    "brute_force_privesc": ("SSH_FAILED_LOGIN", "SUDO_EXECUTION"),
     "privesc_via_user_switch": ("USER_SWITCH",),
 }
 
@@ -206,11 +210,23 @@ def _event_can_enrich(
     if ev_ts < start_dt or ev_ts > deadline_dt:
         return False
 
-    prev_end = _prev_stage_boundary(incident)
-    if prev_end is not None:
-        _ensure_comparable(prev_end, ev_ts)
-        if ev_ts <= prev_end:
-            return False
+    stages = incident.get("matched_stages") or []
+    is_intermediate_bf_failure = (
+        incident["chain_id"] == "brute_force_privesc"
+        and event.get("event_type") == "SSH_FAILED_LOGIN"
+    )
+    if is_intermediate_bf_failure:
+        if len(stages) >= 2 and stages[1].get("start_time"):
+            stage_1_start = _parse_dt(stages[1]["start_time"])
+            _ensure_comparable(stage_1_start, ev_ts)
+            if ev_ts >= stage_1_start:
+                return False
+    else:
+        prev_end = _prev_stage_boundary(incident)
+        if prev_end is not None:
+            _ensure_comparable(prev_end, ev_ts)
+            if ev_ts <= prev_end:
+                return False
 
     # Enforce target host boundary when applicable.
     if chain.get("match_target_host", True):
@@ -226,8 +242,11 @@ def _event_can_enrich(
     if expected_link and event.get(link_by) != expected_link:
         return False
 
-    # Enforce session account continuity for brute_force_privesc.
-    if chain.get("require_account_continuity_from_step") is not None:
+    # Enforce session account continuity for post-login brute_force_privesc activity.
+    if (
+        chain.get("require_account_continuity_from_step") is not None
+        and not is_intermediate_bf_failure
+    ):
         session_user = incident.get("user")
         if not session_user or event.get("user") != session_user:
             return False
@@ -279,15 +298,44 @@ def _apply_enrichment(
     incident["accounts"] = sorted({str(e["user"]) for e in combined if e.get("user")})
     incident["observed_event_counts"] = _compute_observed_counts(combined)
 
-    # Keep the final stage metadata synchronized with actual observed events.
+    # Synchronize matched_stages with actual observed supporting events.
     if incident.get("matched_stages"):
-        last_stage = dict(incident["matched_stages"][-1])
+        updated_stages = [dict(s) for s in incident["matched_stages"]]
+
+        # For brute_force_privesc, synchronize Stage 0 with intermediate failures
+        # strictly before Stage 1's login timestamp.
+        if incident["chain_id"] == "brute_force_privesc" and len(updated_stages) >= 2:
+            stage0 = dict(updated_stages[0])
+            stage1_start = _parse_dt(updated_stages[1]["start_time"])
+            fail_events = [
+                e
+                for e in combined
+                if e.get("event_type") == "SSH_FAILED_LOGIN"
+                and start_dt <= _parse_dt(e["timestamp"]) < stage1_start
+            ]
+            if fail_events:
+                unique_ts = {_parse_dt(e["timestamp"]) for e in fail_events}
+                stage0["matched_count"] = len(fail_events)
+                stage0["event_ids"] = [str(e["event_id"]) for e in fail_events]
+                stage0["timestamps"] = [e["timestamp"] for e in fail_events]
+                stage0["start_time"] = fail_events[0]["timestamp"]
+                stage0["end_time"] = fail_events[-1]["timestamp"]
+                stage0["equal_timestamp_within_stage"] = (
+                    len(fail_events) > 1 and len(unique_ts) < len(fail_events)
+                )
+                updated_stages[0] = stage0
+
+        last_stage = dict(updated_stages[-1])
         stage_types = {r["event_type"] for r in last_stage.get("requirements", [])}
         stage_events = [e for e in combined if e.get("event_type") in stage_types]
         prev_end = _prev_stage_boundary(incident)
         if prev_end is not None:
             stage_events = [
                 e for e in stage_events if _parse_dt(e["timestamp"]) > prev_end
+            ]
+        if incident["chain_id"] == "brute_force_privesc" and incident.get("user"):
+            stage_events = [
+                e for e in stage_events if e.get("user") == incident.get("user")
             ]
         stage_events.sort(key=lambda e: (_parse_dt(e["timestamp"]), str(e["event_id"])))
         if stage_events:
@@ -300,9 +348,28 @@ def _apply_enrichment(
             last_stage["equal_timestamp_within_stage"] = (
                 len(stage_events) > 1 and len(unique_ts) < len(stage_events)
             )
-            incident["matched_stages"] = list(incident["matched_stages"][:-1]) + [
-                last_stage
-            ]
+            updated_stages[-1] = last_stage
+
+        incident["matched_stages"] = updated_stages
+
+
+def _attach_explanation_and_narrative(
+    incident: dict[str, Any], chain: Optional[Mapping[str, Any]]
+) -> None:
+    """Populate authoritative explanation and deterministic narrative fields safely."""
+    try:
+        explanation = build_incident_explanation(incident, chain=chain)
+        narrative_bundle = generate_deterministic_narrative(incident, explanation)
+        incident["explanation"] = explanation
+        incident["summary"] = narrative_bundle["summary"]
+        incident["narrative"] = narrative_bundle["narrative"]
+        incident["rationale"] = narrative_bundle["rationale"]
+        incident["limitations"] = narrative_bundle["limitations"]
+        incident["narrative_source"] = narrative_bundle["narrative_source"]
+    except Exception:
+        # Formatting failures must never prevent incident persistence.
+        incident.setdefault("explanation", None)
+        incident.setdefault("narrative_source", "deterministic")
 
 
 def reconcile_incidents(
@@ -438,6 +505,11 @@ def reconcile_incidents(
                 inc["closed_at"] = ref_time.isoformat()
                 if inc_id not in created_ids:
                     closed_ids.add(inc_id)
+
+    # Step 4b: Refresh structured explanations and deterministic narratives for
+    # created or enriched incidents (closed unchanged incidents stay immutable).
+    for inc_id in created_ids | updated_ids:
+        _attach_explanation_and_narrative(by_id[inc_id], rules_by_id.get(by_id[inc_id]["chain_id"]))
 
     # Step 5: Suppress standalone recon_only incidents whose entire event set
     # is incorporated into a qualifying larger reconnaissance chain.

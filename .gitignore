@@ -9,6 +9,10 @@ __pycache__/
 htmlcov/
 
 .env
+.env.local
+*.pem
+*.key
+known_hosts
 
 data/events.json
 data/incidents.json

@@ -396,7 +396,8 @@ def test_single_persistence_path_and_no_ollama_invocation(tmp_path: Path):
         )
         assert tx_spy.call_count == 1
         assert res1.counts()["created"] == 2
-        assert all(i["narrative"] is None for i in res1.all_incidents)
+        assert all(i["narrative_source"] == "deterministic" for i in res1.all_incidents)
+        assert all(isinstance(i["narrative"], str) and i["narrative"] for i in res1.all_incidents)
 
         # Second identical cycle writes nothing and creates zero duplicates.
         with patch("engine.json_storage.os.replace") as replace_spy:

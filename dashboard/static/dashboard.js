@@ -1,145 +1,262 @@
-let incidentCache = [];
+'use strict';
 
-// --- Severity helpers ---
-function severityBadge(sev) {
-    return `<span class="badge-${sev} text-xs px-2 py-0.5 rounded font-bold">${sev}</span>`;
+const ALLOWED_SEVERITIES = new Set(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']);
+const INCIDENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
+
+function safeSeverity(sev) {
+    return ALLOWED_SEVERITIES.has(sev) ? sev : 'LOW';
 }
 
-// --- Status bar ---
-async function updateStatus() {
-    try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-        document.getElementById('status-bar').textContent =
-            `Events: ${data.total_events} | Incidents: ${data.total_incidents} | ${data.status}`;
-    } catch {
-        document.getElementById('status-bar').textContent = 'Connection error';
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) {
+        node.className = className;
+    }
+    if (text !== undefined && text !== null) {
+        node.textContent = String(text);
+    }
+    return node;
+}
+
+function createSeverityBadge(sev) {
+    const level = safeSeverity(sev);
+    return el('span', `badge badge-${level}`, level);
+}
+
+function clearAndAppend(container, nodes) {
+    container.textContent = '';
+    for (const node of nodes) {
+        container.appendChild(node);
     }
 }
 
-// --- Event feed ---
+async function updateStatus() {
+    const statusBar = document.getElementById('status-bar');
+    try {
+        const res = await fetch('/api/status');
+        if (!res.ok) {
+            statusBar.textContent = 'Status unavailable';
+            return;
+        }
+        const data = await res.json();
+        statusBar.textContent =
+            `Events: ${data.total_events} | Incidents: ${data.total_incidents} | ${data.status}`;
+    } catch {
+        statusBar.textContent = 'Connection error';
+    }
+}
+
 async function fetchEvents() {
+    const feed = document.getElementById('event-feed');
     try {
         const res = await fetch('/api/events');
+        if (!res.ok) {
+            return;
+        }
         const events = await res.json();
-        const feed = document.getElementById('event-feed');
-        if (events.length === 0) return;
+        if (!Array.isArray(events) || events.length === 0) {
+            clearAndAppend(feed, [el('div', 'empty-state', 'Waiting for events...')]);
+            return;
+        }
 
-        feed.innerHTML = events.map(e => `
-            <div class="sev-${e.severity || 'LOW'} px-2 py-1 rounded-sm">
-                <span class="text-gray-500">${e.timestamp}</span>
-                <span class="text-gray-200 ml-2 font-semibold">${e.event_type}</span>
-                <span class="text-gray-400 ml-2">${e.source_ip || ''}</span>
-                <span class="text-gray-600 ml-2">${e.user || ''}</span>
-            </div>
-        `).join('');
+        const rows = events.map((ev) => {
+            const row = el('div', `event-row sev-${safeSeverity(ev.severity)}`);
+            row.appendChild(el('span', 'event-ts', ev.timestamp || ''));
+            row.appendChild(el('span', 'event-type', ev.event_type || 'UNKNOWN'));
+            if (ev.source_ip) {
+                row.appendChild(el('span', 'event-ip', ev.source_ip));
+            }
+            if (ev.user) {
+                row.appendChild(el('span', 'event-user', ev.user));
+            }
+            return row;
+        });
+        clearAndAppend(feed, rows);
     } catch (err) {
         console.error('Event fetch failed:', err);
     }
 }
 
-// --- Incidents ---
 async function fetchIncidents() {
+    const list = document.getElementById('incident-list');
     try {
         const res = await fetch('/api/incidents');
+        if (!res.ok) {
+            return;
+        }
         const incidents = await res.json();
-        incidentCache = incidents;
-        const list = document.getElementById('incident-list');
-
-        if (incidents.length === 0) {
-            list.innerHTML = '<div class="text-gray-600 italic text-xs">No incidents detected yet.</div>';
+        if (!Array.isArray(incidents) || incidents.length === 0) {
+            clearAndAppend(list, [el('div', 'empty-state', 'No incidents detected yet.')]);
             return;
         }
 
-        list.innerHTML = incidents.map(inc => `
-            <div class="sev-${inc.severity} rounded p-3 cursor-pointer hover:opacity-80 transition-opacity"
-                 onclick="showDetail('${inc.id}')">
-                <div class="flex justify-between items-start mb-1">
-                    <span class="font-bold text-sm">${inc.name}</span>
-                    ${severityBadge(inc.severity)}
-                </div>
-                <div class="text-xs text-gray-400 mb-2">
-                    ${inc.source_ip || inc.user || 'unknown'} &nbsp;·&nbsp;
-                    ${inc.start_time} &nbsp;·&nbsp;
-                    ${inc.duration_seconds}s
-                </div>
-                <div class="text-xs text-gray-300 leading-relaxed">
-                    ${inc.narrative
-                        ? inc.narrative.slice(0, 150) + (inc.narrative.length > 150 ? '...' : '')
-                        : '<span class="text-gray-600 italic">No narrative available.</span>'}
-                </div>
-            </div>
-        `).join('');
+        const cards = incidents.map((inc) => {
+            const sev = safeSeverity(inc.severity);
+            const card = el('button', `incident-card sev-${sev}`);
+            card.type = 'button';
+            if (typeof inc.id === 'string' && INCIDENT_ID_PATTERN.test(inc.id)) {
+                card.dataset.incidentId = inc.id;
+                card.addEventListener('click', () => showDetail(inc.id));
+            }
+
+            const header = el('div', 'incident-header');
+            header.appendChild(el('span', 'incident-name', inc.name || inc.chain_id || 'Incident'));
+            header.appendChild(createSeverityBadge(sev));
+            card.appendChild(header);
+
+            const metaText = `${inc.source_ip || inc.user || 'unknown'} · ${inc.start_time || ''} · ${inc.duration_seconds ?? 0}s · ${inc.status || 'open'}`;
+            card.appendChild(el('div', 'incident-meta', metaText));
+
+            const preview = inc.summary || inc.narrative || 'No narrative available.';
+            const clipped = preview.length > 180 ? `${preview.slice(0, 180)}...` : preview;
+            card.appendChild(el('div', 'incident-summary', clipped));
+            return card;
+        });
+
+        clearAndAppend(list, cards);
     } catch (err) {
         console.error('Incident fetch failed:', err);
     }
 }
 
-// --- Incident detail modal ---
-function showDetail(incidentId) {
-    const inc = incidentCache.find(i => i.id === incidentId);
-    if (!inc) return;
-
-    document.getElementById('modal-content').innerHTML = `
-        <div class="flex justify-between items-start mb-4">
-            <h2 class="text-lg font-bold">${inc.name}</h2>
-            ${severityBadge(inc.severity)}
-        </div>
-
-        <div class="text-xs text-gray-400 mb-4 space-y-1">
-            <div>Source IP: <span class="text-gray-200">${inc.source_ip || 'N/A'}</span></div>
-            <div>User: <span class="text-gray-200">${inc.user || 'N/A'}</span></div>
-            <div>Started: <span class="text-gray-200">${inc.start_time}</span></div>
-            <div>Duration: <span class="text-gray-200">${inc.duration_seconds}s</span></div>
-        </div>
-
-        <div class="bg-gray-700 rounded p-4 mb-6 text-sm leading-relaxed text-gray-100">
-            ${inc.narrative || '<span class="text-gray-500 italic">No narrative available.</span>'}
-        </div>
-
-        <div class="text-xs text-gray-400 uppercase tracking-widest mb-3">Attack Timeline</div>
-        <div class="pl-2">
-            ${renderTimeline(inc.events)}
-        </div>
-    `;
-
-    document.getElementById('modal').classList.remove('hidden');
+function addMetaRow(parent, label, value) {
+    const row = el('div');
+    row.textContent = `${label}: `;
+    row.appendChild(el('span', 'detail-meta-value', value ?? 'N/A'));
+    parent.appendChild(row);
 }
 
 function renderTimeline(events) {
-    return events.map((e, idx) => `
-        <div class="flex items-start gap-3 mb-4 relative">
-            ${idx < events.length - 1
-                ? '<div class="absolute left-[5px] top-4 w-0.5 bg-gray-600" style="height: calc(100% + 8px)"></div>'
-                : ''}
-            <div class="w-3 h-3 rounded-full bg-orange-500 mt-1 flex-shrink-0 z-10"></div>
-            <div>
-                <div class="text-xs text-gray-500">${e.timestamp}</div>
-                <div class="text-sm font-semibold text-gray-100">${e.event_type}</div>
-                <div class="text-xs text-gray-400">
-                    ${e.source_ip ? 'from ' + e.source_ip : ''}
-                    ${e.user ? '· user: ' + e.user : ''}
-                </div>
-            </div>
-        </div>
-    `).join('');
+    const container = el('div', 'timeline');
+    if (!Array.isArray(events) || events.length === 0) {
+        container.appendChild(el('div', 'empty-state', 'No supporting events recorded.'));
+        return container;
+    }
+
+    for (const ev of events) {
+        const item = el('div', 'timeline-item');
+        item.appendChild(el('div', 'timeline-dot'));
+
+        const body = el('div');
+        body.appendChild(el('div', 'timeline-ts', ev.timestamp || ''));
+        body.appendChild(el('div', 'timeline-type', ev.event_type || 'UNKNOWN'));
+
+        const parts = [];
+        if (ev.source_ip) {
+            const origin = ev.source_ip_origin ? ` (${ev.source_ip_origin})` : '';
+            parts.push(`from ${ev.source_ip}${origin}`);
+        }
+        if (ev.user) {
+            parts.push(`user: ${ev.user}`);
+        }
+        if (ev.target_user) {
+            parts.push(`target: ${ev.target_user}`);
+        }
+        if (parts.length > 0) {
+            body.appendChild(el('div', 'timeline-sub', parts.join(' · ')));
+        }
+
+        item.appendChild(body);
+        container.appendChild(item);
+    }
+    return container;
+}
+
+async function showDetail(incidentId) {
+    if (typeof incidentId !== 'string' || !INCIDENT_ID_PATTERN.test(incidentId)) {
+        return;
+    }
+
+    const modalContent = document.getElementById('modal-content');
+    try {
+        const res = await fetch(`/api/incidents/${encodeURIComponent(incidentId)}`);
+        if (!res.ok) {
+            return;
+        }
+        const inc = await res.json();
+        const nodes = [];
+
+        const header = el('div', 'incident-header');
+        const title = el('h2', 'modal-title', inc.name || inc.chain_id || 'Incident');
+        title.id = 'modal-title';
+        header.appendChild(title);
+        header.appendChild(createSeverityBadge(inc.severity));
+        nodes.push(header);
+
+        const meta = el('div', 'detail-meta');
+        addMetaRow(meta, 'Rule ID', inc.chain_id || 'N/A');
+        addMetaRow(meta, 'Status', inc.status || 'open');
+        addMetaRow(meta, 'Source IP', inc.source_ip || 'unknown');
+        addMetaRow(meta, 'Target Host', inc.target_host || 'N/A');
+        addMetaRow(meta, 'Account', inc.user || 'N/A');
+        addMetaRow(meta, 'Started', inc.start_time || 'N/A');
+        addMetaRow(meta, 'Ended', inc.end_time || 'N/A');
+        addMetaRow(meta, 'Duration', `${inc.duration_seconds ?? 0}s`);
+        if (inc.narrative_source) {
+            addMetaRow(meta, 'Narrative Source', inc.narrative_source);
+        }
+        nodes.push(meta);
+
+        const narrativeBox = el('div', 'detail-box');
+        narrativeBox.appendChild(el('div', 'detail-label', 'Incident Narrative'));
+        narrativeBox.appendChild(el('div', '', inc.narrative || 'No narrative available.'));
+        nodes.push(narrativeBox);
+
+        if (inc.rationale) {
+            const rationaleBox = el('div', 'detail-box');
+            rationaleBox.appendChild(el('div', 'detail-label', 'Detection Rationale'));
+            rationaleBox.appendChild(el('div', '', inc.rationale));
+            nodes.push(rationaleBox);
+        }
+
+        if (Array.isArray(inc.limitations) && inc.limitations.length > 0) {
+            const limBox = el('div', 'detail-box');
+            limBox.appendChild(el('div', 'detail-label', 'Evidentiary Limitations'));
+            const ul = el('ul', 'limitations-list');
+            for (const item of inc.limitations) {
+                ul.appendChild(el('li', '', item));
+            }
+            limBox.appendChild(ul);
+            nodes.push(limBox);
+        }
+
+        nodes.push(el('div', 'detail-label', 'Evidence Timeline'));
+        const timelineEvents =
+            inc.explanation && Array.isArray(inc.explanation.timeline)
+                ? inc.explanation.timeline
+                : inc.events;
+        nodes.push(renderTimeline(timelineEvents));
+
+        clearAndAppend(modalContent, nodes);
+        document.getElementById('modal').classList.remove('hidden');
+    } catch (err) {
+        console.error('Incident detail fetch failed:', err);
+    }
 }
 
 function closeModal() {
     document.getElementById('modal').classList.add('hidden');
 }
 
-// Close modal on background click
-document.getElementById('modal').addEventListener('click', function(e) {
-    if (e.target === this) closeModal();
+document.addEventListener('DOMContentLoaded', () => {
+    const closeBtn = document.getElementById('modal-close-btn');
+    const modal = document.getElementById('modal');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeModal);
+    }
+    if (modal) {
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+    }
+
+    fetchEvents();
+    fetchIncidents();
+    updateStatus();
+
+    setInterval(fetchEvents, 3000);
+    setInterval(fetchIncidents, 5000);
+    setInterval(updateStatus, 5000);
 });
-
-// --- Polling ---
-setInterval(fetchEvents, 3000);
-setInterval(fetchIncidents, 5000);
-setInterval(updateStatus, 5000);
-
-// Initial load
-fetchEvents();
-fetchIncidents();
-updateStatus();

@@ -109,6 +109,13 @@ def group_events_for_chain(
         link_value = event.get(link_field)
         if not link_value:
             continue
+        # Never allow events explicitly marked with unknown/ambiguous source
+        # attribution to satisfy a source_ip-linked correlation rule.
+        if (
+            link_field == "source_ip"
+            and event.get("source_ip_origin") == "unknown"
+        ):
+            continue
         target_host = (
             get_target_host(event, host_aliases=host_aliases)
             if match_target_host

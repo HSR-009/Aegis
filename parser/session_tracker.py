@@ -1,30 +1,161 @@
+"""Host- and account-aware minimum session attribution with provenance."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Mapping, Optional
+
+from engine.reconstruction_engine import normalize_host
+from parser.event_schema import Event
+
+_ATTRIBUTION_EVENTS = ("SUDO_EXECUTION", "USER_SWITCH")
+
+
+@dataclass
+class SessionRecord:
+    host: str
+    user: str
+    source_ip: str
+    started_at: datetime
+    ssh_pid: Optional[int] = None
+    active: bool = True
+    closed_at: Optional[datetime] = None
+
+
+def _ensure_comparable(a: datetime, b: datetime) -> bool:
+    return (a.tzinfo is None) == (b.tzinfo is None)
+
+
 class SessionTracker:
+    """Tracks valid active SSH sessions per (canonical_host, username).
+
+    Attribution provenance values:
+    - "observed": source IP recorded directly on the event.
+    - "inferred": uniquely matched to a single unexpired active session.
+    - "unknown": no valid session or multiple ambiguous session candidates.
+
+    Never arbitrarily selects the latest login when multiple distinct source
+    addresses remain plausible, and never assumes a sudo PID matches an SSH PID.
     """
-    Tracks which source_ip is currently behind each username.
-    Used to enrich events that don't contain source_ip.
-    """
 
-    def __init__(self):
-        self.active_sessions = {}
+    def __init__(
+        self,
+        *,
+        session_ttl_seconds: int = 1800,
+        host_aliases: Optional[Mapping[str, str]] = None,
+    ):
+        self.session_ttl_seconds = int(session_ttl_seconds)
+        self.host_aliases = dict(host_aliases) if host_aliases else {}
+        self._sessions: dict[tuple[str, str], list[SessionRecord]] = {}
 
-    def update(self, event):
+    def _canonical_host(self, host: Optional[str]) -> Optional[str]:
+        return normalize_host(host, host_aliases=self.host_aliases)
 
-        if (
-            event.event_type == "SSH_SUCCESS_LOGIN"
-            and event.source_ip
-        ):
-            self.active_sessions[event.user] = event.source_ip
+    def _expire_stale(self, key: tuple[str, str], as_of: datetime) -> None:
+        records = self._sessions.get(key)
+        if not records:
+            return
+        for rec in records:
+            if not rec.active or not _ensure_comparable(as_of, rec.started_at):
+                continue
+            age = (as_of - rec.started_at).total_seconds()
+            if age > self.session_ttl_seconds:
+                rec.active = False
 
-    def enrich(self, event):
+    def update(self, event: Event) -> None:
+        """Update session state from authentication open/close events."""
+        host = self._canonical_host(event.host)
+        if not host or not event.user:
+            return
+        key = (host, event.user)
 
-        if (
-            event.event_type in ("SUDO_EXECUTION", "USER_SWITCH")
-            and not event.source_ip
-        ):
+        if event.event_type == "SSH_SUCCESS_LOGIN" and event.source_ip:
+            self._expire_stale(key, event.timestamp)
+            self._sessions.setdefault(key, []).append(
+                SessionRecord(
+                    host=host,
+                    user=event.user,
+                    source_ip=event.source_ip,
+                    started_at=event.timestamp,
+                    ssh_pid=event.pid,
+                    active=True,
+                )
+            )
+            return
 
-            known_ip = self.active_sessions.get(event.user)
+        if event.event_type == "SSH_SESSION_CLOSED":
+            records = self._sessions.get(key)
+            if not records:
+                return
+            self._expire_stale(key, event.timestamp)
+            active = [
+                r
+                for r in records
+                if r.active
+                and _ensure_comparable(event.timestamp, r.started_at)
+                and r.started_at <= event.timestamp
+            ]
+            if not active:
+                return
 
-            if known_ip:
-                event.source_ip = known_ip
+            # Prefer exact SSH PID match when available.
+            if event.pid is not None:
+                pid_matches = [r for r in active if r.ssh_pid == event.pid]
+                if pid_matches:
+                    for rec in pid_matches:
+                        rec.active = False
+                        rec.closed_at = event.timestamp
+                    return
 
+            # Only close without a PID match when exactly one session is active.
+            if len(active) == 1:
+                active[0].active = False
+                active[0].closed_at = event.timestamp
+
+    def active_candidates(self, event: Event) -> list[SessionRecord]:
+        """Return valid, preceding, unexpired sessions matching host and user."""
+        host = self._canonical_host(event.host)
+        if not host or not event.user:
+            return []
+        key = (host, event.user)
+        records = self._sessions.get(key)
+        if not records:
+            return []
+        self._expire_stale(key, event.timestamp)
+        return [
+            r
+            for r in records
+            if r.active
+            and _ensure_comparable(event.timestamp, r.started_at)
+            and 0 <= (event.timestamp - r.started_at).total_seconds() <= self.session_ttl_seconds
+        ]
+
+    def enrich(self, event: Event) -> Event:
+        """Annotate event source attribution provenance without fabricating IPs."""
+        if event.source_ip:
+            # Preserve directly observed source IP verbatim.
+            if not event.source_ip_origin:
+                event.source_ip_origin = "observed"
+            return event
+
+        if event.event_type not in _ATTRIBUTION_EVENTS:
+            event.source_ip_origin = event.source_ip_origin or "unknown"
+            return event
+
+        candidates = self.active_candidates(event)
+        distinct_ips = sorted({r.source_ip for r in candidates})
+
+        if len(distinct_ips) == 1:
+            event.source_ip = distinct_ips[0]
+            event.source_ip_origin = "inferred"
+            return event
+
+        event.source_ip = None
+        event.source_ip_origin = "unknown"
+        if len(distinct_ips) > 1:
+            meta = dict(event.metadata) if event.metadata else {}
+            meta["attribution_note"] = "ambiguous_sessions"
+            meta["candidate_source_count"] = len(distinct_ips)
+            event.metadata = meta
         return event
