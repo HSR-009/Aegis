@@ -13,3 +13,4 @@ class Event:
     host: str
     raw: str
     severity: str = "LOW"
+    event_id: Optional[str] = None
