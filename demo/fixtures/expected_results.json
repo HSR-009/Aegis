@@ -1,0 +1,88 @@
+{
+  "description": "Expected results for synthetic Aegis v1.1 offline demonstration fixtures",
+  "reference_time": "2026-07-01T12:30:00",
+  "host_aliases": {
+    "192.0.2.50": "web-app-01",
+    "192.0.2.60": "bastion-02",
+    "192.0.2.70": "db-03"
+  },
+  "expected_total_events": 48,
+  "expected_visible_incidents": 6,
+  "expected_suppressed_incidents": 2,
+  "expected_total_persisted_incidents": 8,
+  "expected_severity_distribution": {
+    "CRITICAL": 1,
+    "HIGH": 2,
+    "MEDIUM": 3,
+    "LOW": 0
+  },
+  "expected_visible_rules": [
+    {
+      "chain_id": "brute_force_privesc",
+      "source_ip": "192.0.2.10",
+      "target_host": "web-app-01",
+      "severity": "CRITICAL",
+      "expected_event_count": 9,
+      "expected_failed_logins": 7
+    },
+    {
+      "chain_id": "recon_to_bruteforce",
+      "source_ip": "203.0.113.15",
+      "target_host": "web-app-01",
+      "severity": "HIGH",
+      "expected_event_count": 5,
+      "expected_failed_logins": 4
+    },
+    {
+      "chain_id": "recon_to_access",
+      "source_ip": "198.51.100.88",
+      "target_host": "web-app-01",
+      "severity": "HIGH",
+      "expected_event_count": 2
+    },
+    {
+      "chain_id": "privesc_via_user_switch",
+      "source_ip": "203.0.113.77",
+      "target_host": "bastion-02",
+      "user": "charlie",
+      "severity": "MEDIUM",
+      "expected_event_count": 2
+    },
+    {
+      "chain_id": "recon_only",
+      "source_ip": "198.51.100.40",
+      "target_host": "web-app-01",
+      "severity": "MEDIUM",
+      "expected_event_count": 1
+    },
+    {
+      "chain_id": "recon_only",
+      "source_ip": "192.0.2.10",
+      "target_host": "web-app-01",
+      "severity": "MEDIUM",
+      "expected_event_count": 1
+    }
+  ],
+  "expected_suppressed_rules": [
+    {
+      "chain_id": "recon_only",
+      "source_ip": "203.0.113.15",
+      "target_host": "web-app-01",
+      "suppressed_by_chain": "recon_to_bruteforce"
+    },
+    {
+      "chain_id": "recon_only",
+      "source_ip": "198.51.100.88",
+      "target_host": "web-app-01",
+      "suppressed_by_chain": "recon_to_access"
+    }
+  ],
+  "expected_non_matching_scenarios": [
+    "Ordinary publickey SSH login for bob on db-03",
+    "Two failed SSH logins for invalid user eve below threshold",
+    "Cross-host mismatch: five failures for frank on db-03 followed by login+sudo on bastion-02",
+    "Out-of-window sequence for dana on db-03 (380s > 300s)",
+    "Ambiguous same-IP simultaneous SSH sessions for alice on db-03",
+    "Two failed logins followed by success for bob on db-03"
+  ]
+}

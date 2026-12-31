@@ -1,0 +1,4 @@
+07/01/2026-09:00:10.125000  [**] [1:2260002:1] SURICATA Applayer Detect protocol only one direction [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 198.51.100.40:44210 -> 192.0.2.50:5432
+07/01/2026-09:20:00.250000  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.15:51000 -> 192.0.2.50:80
+07/01/2026-09:50:00.500000  [**] [1:2225005:1] SURICATA SMB malformed request dialects [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 198.51.100.88:41000 -> 192.0.2.50:445
+07/01/2026-12:00:00.400000  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.0.2.10:55200 -> 192.0.2.50:80

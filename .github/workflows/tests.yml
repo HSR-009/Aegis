@@ -1,0 +1,64 @@
+name: Automated Tests
+
+on:
+  push:
+    branches: [master, main, "v1.1/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.13"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install development dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+
+      - name: Verify required demonstration fixtures exist
+        shell: python
+        run: |
+          from pathlib import Path
+          required = [
+              "demo/fixtures/auth.log",
+              "demo/fixtures/fast.log",
+              "demo/fixtures/expected_results.json",
+              "dashboard/static/dashboard.css",
+              "dashboard/static/dashboard.js",
+              "dashboard/static/aegis-mark.svg",
+          ]
+          missing = [p for p in required if not Path(p).is_file()]
+          assert not missing, f"Missing required files: {missing}"
+
+      - name: Run automated pytest suite
+        run: python -m pytest -v
+
+      - name: Offline demonstration smoke test
+        shell: python
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          from pathlib import Path
+          import tempfile
+          from demo.runner import build_demo_dataset, load_demo_manifest
+          manifest = load_demo_manifest()
+          with tempfile.TemporaryDirectory() as tmp:
+              cfg, result = build_demo_dataset(Path(tmp))
+              visible = [i for i in result.all_incidents if not i.get("suppressed")]
+              assert len(visible) == manifest["expected_visible_incidents"]
