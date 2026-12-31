@@ -324,11 +324,19 @@ def _render_rule_narrative(
             if len(sudo_targets) == 1
             else (f" targeting {', '.join(sudo_targets)}" if sudo_targets else "")
         )
-        sudo_phrase = (
-            f"sudo activity{target_acct}"
-            if len(sudos) == 1
-            else f"{_count_word(len(sudos))} sudo {_plural(len(sudos), 'record')}{target_acct}"
-        )
+        sudo_sentence = f"{login_to_sudo}, sudo activity{target_acct} was recorded."
+        if len(sudos) > 1:
+            first_target = sudos[0].get("target_user")
+            first_clause = f" targeting {first_target}" if first_target else ""
+            sudo_sentence = (
+                f"{login_to_sudo}, the first of {_count_word(len(sudos))} sudo records"
+                f"{first_clause} was recorded."
+            )
+            for previous, current in zip(sudos, sudos[1:]):
+                gap = _gap_phrase(previous.get("timestamp"), current.get("timestamp"), capitalize=True)
+                target = current.get("target_user")
+                clause = f" targeting {target}" if target else ""
+                sudo_sentence += f" {gap}, another sudo record{clause} was recorded."
         summary = (
             f"{fail_count} failed SSH {_plural(fail_count, 'attempt')}, login for "
             f"{login_acct}, and {len(sudos)} sudo {_plural(len(sudos), 'record')} from {src}{tgt}."
@@ -341,7 +349,7 @@ def _render_rule_narrative(
         narrative = (
             f"{_count_word(fail_count, capitalize=True)} failed SSH authentication "
             f"{_plural(fail_count, 'attempt')} originated from {src} against {fail_accts}{tgt}. "
-            f"{login_sentence} {login_to_sudo}, {sudo_phrase} was recorded.{tie_note}"
+            f"{login_sentence} {sudo_sentence}{tie_note}"
         )
         return summary, narrative
 
@@ -367,7 +375,7 @@ def _render_rule_narrative(
         narrative = (
             f"At {login_time}, SSH authentication succeeded for {acct} from {src}{tgt}. "
             f"{gap}, {len(switches)} user-switch {_plural(len(switches), 'record')}"
-            f"{target_clause} was observed.{tie_note}"
+            f"{target_clause} {'was' if len(switches) == 1 else 'were'} observed.{tie_note}"
         )
         return summary, narrative
 

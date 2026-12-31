@@ -68,6 +68,42 @@ Populate `known_hosts` with the verified target host key before starting Aegis.
    `collectors.engine.status` are all `"running"`.
 4. Open `http://127.0.0.1:5000` and confirm header shows `Live Monitoring`.
 
+## Guided live validation (Kali)
+
+After the collectors and dashboard are running, open a second terminal:
+
+```bash
+source .venv-v11/bin/activate  # or activate your project's own virtual environment
+bash simulate/attack_sim.sh
+```
+
+The guided test reads the existing Aegis configuration, restricts the target to a
+directly connected private IPv4 lab address, and requires explicit operator
+authorization. It generates exactly five intentional authentication rejections
+using one generated invalid test marker (no wordlists or actual passwords
+stored), followed by authorized key authentication, sudo, and a distinct
+direct user switch. Enter only the legitimate lab passwords when prompted by
+sudo or su. Account switching defaults to root; use `--switch-account` for a
+different authorized local account. Do not use sudo su for that scenario.
+
+The report checks new normalized evidence and newly reconstructed incident IDs
+through the localhost API, rather than claiming success just because commands
+ran. A standalone reconnaissance incident may later become suppressed; the
+earlier verified match counts. To test only the fifth detection, pass
+`--switch-only`.
+
+For a clean run without deleting earlier evidence, start Aegis with separate
+storage outside the repository:
+
+```bash
+RUN_DIR=$(mktemp -d "$HOME/aegis-live-final.XXXXXX")
+printf 'Live evidence directory: %s\n' "$RUN_DIR"
+AEGIS_EVENTS_PATH="$RUN_DIR/events.json" AEGIS_INCIDENTS_PATH="$RUN_DIR/incidents.json" python main.py
+```
+
+The live Suricata reader starts at the end of its existing log to avoid
+replaying historical alerts into a fresh run.
+
 ## Acceptance Checklist (Authorized Lab Evidence)
 
 - [ ] `recon_only`: Standalone `PORT_SCAN` or `SERVICE_PROBE` appears as `MEDIUM`.

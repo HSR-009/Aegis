@@ -71,7 +71,7 @@ def run_suricata_reader(
             print(f"  [Suricata Reader ERROR] {exc}")
 
     try:
-        observer = start_suricata_reader(config.suricata_log_path, on_line)
+        observer = start_suricata_reader(config.suricata_log_path, on_line, start_at_end=True)
     except Exception as exc:
         if health:
             health.set_status("suricata_reader", "error", str(exc))
