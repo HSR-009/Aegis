@@ -248,7 +248,7 @@ on Ubuntu and Windows (Python 3.13) at validated code commit
 - [`docs/offline_demo.md`](docs/offline_demo.md) — offline demo walkthrough
 - [`docs/live_lab_validation.md`](docs/live_lab_validation.md) — Kali lab setup and validation guide
 - [`docs/live_lab_results.md`](docs/live_lab_results.md) — actual 5/5 live results and evidence screenshots
-- [`CHANGELOG.md`](CHANGELOG.md) — v1.1 (Unreleased) release notes
+- [`CHANGELOG.md`](CHANGELOG.md) — v1.1 release notes
 
 ## Roadmap (v2.0)
 

@@ -1,9 +1,8 @@
 # Changelog
 
-## v1.1 — Unreleased
+## v1.1
 
-Summary of changes on branch `v1.1/milestone-1-correlation` (not yet tagged or
-publicly released).
+Validated release scope: explainable security incident reconstruction.
 
 ### Added
 - Deterministic SHA-256 event IDs (`evt_<16 hex>`) and incident IDs
@@ -77,12 +76,11 @@ publicly released).
 - Live coverage is limited to the controlled Kali Linux / Metasploitable 2 lab;
   these results do not establish production readiness or detection accuracy.
 
-### Release Checklist
+### Completed Validation Checklist
 - [x] Windows automated pytest suite passing
 - [x] Offline demonstration verified on Windows
 - [x] Documentation and case study completed
 - [x] Hosted GitHub Actions workflow passed on Windows and Ubuntu
 - [x] Live Kali Linux + Metasploitable 2 validation (5/5 expected rules)
 - [x] Actual live screenshots and results documented
-- [ ] Repository license decision
-- [ ] Final review, tag, and release publication
+- [x] Release documentation and screenshot evidence reviewed
