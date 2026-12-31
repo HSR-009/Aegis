@@ -93,3 +93,45 @@ def test_live_reader_starts_at_end_of_existing_log(monkeypatch, tmp_path):
     stopped.set()
     main.run_suricata_reader(AegisConfig(suricata_log_path=log), stop_event=stopped)
     assert calls == [(log, {"start_at_end": True})]
+
+
+def test_authorized_retry_after_operator_mistake(monkeypatch):
+    responses = iter([False, True])
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    assert guide.authorized_with_retry(lambda: next(responses), "sudo") is True
+
+
+def test_authorized_skip_after_failure(monkeypatch):
+    calls = []
+    monkeypatch.setattr("builtins.input", lambda _: "s")
+    def action():
+        calls.append(1)
+        return False
+    assert guide.authorized_with_retry(action, "su") is False
+    assert len(calls) == 1
+
+
+def test_authorized_retry_is_bounded(monkeypatch):
+    calls = []
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    def action():
+        calls.append(1)
+        return False
+    assert guide.authorized_with_retry(action, "sudo") is False
+    assert len(calls) == 3
+
+
+def test_ssh_transport_failure_is_not_retried(monkeypatch):
+    monkeypatch.setattr(guide.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(returncode=255))
+    cfg = SimpleNamespace(ssh_key_path="/tmp/test-key")
+    def forbidden(_):
+        pytest.fail("Should not offer password retry after an SSH transport failure")
+    monkeypatch.setattr("builtins.input", forbidden)
+    with pytest.raises(guide.ValidationError, match="SSH connection or host verification failed"):
+        guide.authorized_with_retry(lambda: guide.authorized_session(
+            cfg, ["ssh"], "student@192.168.56.103", "true"), "sudo")
+
+
+def test_enter_confirms_start(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "")
+    guide.confirm_start()

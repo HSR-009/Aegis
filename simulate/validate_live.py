@@ -131,7 +131,33 @@ def known_invalid_test(base, destination):
 def authorized_session(cfg, base, destination, command):
     args = base + ["-tt", "-i", str(cfg.ssh_key_path), "-o", "IdentitiesOnly=yes",
                    "-o", "PreferredAuthentications=publickey", "--", destination, command]
-    return subprocess.run(args).returncode == 0
+    result = subprocess.run(args).returncode
+    if result == 255:
+        raise ValidationError("SSH connection or host verification failed. Check the displayed SSH error.")
+    return result == 0
+
+
+def authorized_with_retry(action, label, max_attempts=3):
+    """Retry a legitimate, interactive action only at the operator's request."""
+    for attempt in range(1, max_attempts + 1):
+        if action():
+            return True
+        print(f"  {label} did not complete successfully (attempt {attempt}/{max_attempts}).", flush=True)
+        if attempt == max_attempts:
+            break
+        while True:
+            choice = input("  Press ENTER to retry with your authorized credentials, or S to skip: ").strip().lower()
+            if choice in ("", "s"):
+                break
+            print("  Press ENTER to retry or type S to skip.")
+        if choice == "s":
+            break
+    print(f"  {label} not completed. Continuing; any genuine evidence will still be checked.", flush=True)
+    return False
+
+
+def confirm_start():
+    input("Press ENTER to confirm this is your isolated authorized lab and begin (Ctrl+C to cancel): ")
 
 
 def main():
@@ -164,9 +190,9 @@ def main():
         print("\nAEGIS v1.1 | GUIDED LIVE LAB VALIDATION")
         print(f"Target: {cfg.target_host} ({target}) | Source: {source} | Account: {cfg.ssh_user}")
         print(f"Dashboard: {api.base}\nOnly use your own isolated host-only VM. No wordlists, no stored passwords.")
-        print("Watch the dashboard as the four stages run. Only new evidence counts.")
-        if input("Type LAB to confirm the target and begin: ").strip() != "LAB":
-            raise ValidationError("Cancelled before any lab activity.")
+        print("Watch the dashboard as the test runs. Only new evidence counts.")
+        print("Ordinary sudo/su failures can be retried or skipped; skipped actions never automatically pass.")
+        confirm_start()
         baseline_events = {e["event_id"] for e in api.rows("events")}
         baseline_incidents = {i["id"] for i in api.rows("incidents")}
         timeout = min(45, max(20, cfg.engine_interval_seconds * 2 + 5))
@@ -214,9 +240,12 @@ def main():
                   "A limited service scan generates real Suricata evidence.\n"
                   "Expected: PORT_SCAN or SERVICE_PROBE, then standalone reconnaissance.\n"
                   "The scan runs automatically; watch the event feed.")
-            scan = subprocess.run(["nmap", "-n", "-sT", "-sV", "--top-ports", "25", cfg.target_host], timeout=120)
-            if scan.returncode:
-                raise ValidationError("The limited lab scan did not complete successfully.")
+            try:
+                scan = subprocess.run(["nmap", "-n", "-sT", "-sV", "--top-ports", "25", cfg.target_host], timeout=120)
+                if scan.returncode:
+                    print("  Scan did not complete successfully; checking available evidence and continuing.")
+            except subprocess.TimeoutExpired:
+                print("  Scan timed out; checking available evidence and continuing.")
             expect(["recon_only"])
             stage(2, "Controlled authentication failures",
                   "Five intentionally invalid requests will be rejected by SSH.\n"
@@ -225,15 +254,17 @@ def main():
             known_invalid_test(base, destination)
             count = lambda: len(fresh_events("SSH_FAILED_LOGIN", account=cfg.ssh_user))
             if not wait_for(lambda: count() >= 5, timeout, "five normalized failed logins"):
-                raise ValidationError(f"Observed {count()}/5 failed authentication records; cannot validate the critical sequence.")
+                print(f"  Observed {count()}/5 failed authentication records; the critical sequence may remain unverified. Continuing.")
+                print("  No extra invalid attempts will be sent automatically.")
             expect(["recon_to_bruteforce"])
             stage(3, "Authorized login and sudo",
                   "The configured key opens an SSH session, then runs sudo whoami.\n"
                   "If sudo prompts, enter YOUR authorized lab account password. Expected output: root.\n"
                   "The session closes automatically; do not start another session in parallel.\n"
                   "Expected: successful SSH login, sudo record, recon/access and critical incident.")
-            if not authorized_session(cfg, base, destination, 'sleep 2; sudo whoami; rc=$?; sleep 2; exit "$rc"'):
-                raise ValidationError("Authorized sudo command did not complete successfully.")
+            authorized_with_retry(
+                lambda: authorized_session(cfg, base, destination, 'sleep 2; sudo whoami; rc=$?; sleep 2; exit "$rc"'),
+                "Authorized sudo")
             expect(["recon_to_access", "brute_force_privesc"])
             time.sleep(2)
 
@@ -242,8 +273,9 @@ def main():
               f"When prompted by su, enter the authorized password for {args.switch_account}.\n"
               f"Expected whoami output: {args.switch_account}. Do NOT use sudo su; that changes the source account.\n"
               "Both shells close automatically. Expected: SSH login and user-switch incident.")
-        if not authorized_session(cfg, base, destination, f'sleep 2; su {args.switch_account} -c whoami; rc=$?; sleep 2; exit "$rc"'):
-            raise ValidationError("User switch did not complete; verify the authorized account credentials locally.")
+        authorized_with_retry(
+            lambda: authorized_session(cfg, base, destination, f'sleep 2; su {args.switch_account} -c whoami; rc=$?; sleep 2; exit "$rc"'),
+            "Authorized user switch")
         expect(["privesc_via_user_switch"])
         new_incidents()
         completed = True

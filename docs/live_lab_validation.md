@@ -79,12 +79,19 @@ bash simulate/attack_sim.sh
 
 The guided test reads the existing Aegis configuration, restricts the target to a
 directly connected private IPv4 lab address, and requires explicit operator
-authorization. It generates exactly five intentional authentication rejections
+authorization (press Enter after checking the displayed target; Ctrl+C cancels). It generates exactly five intentional authentication rejections
 using one generated invalid test marker (no wordlists or actual passwords
 stored), followed by authorized key authentication, sudo, and a distinct
 direct user switch. Enter only the legitimate lab passwords when prompted by
 sudo or su. Account switching defaults to root; use `--switch-account` for a
 different authorized local account. Do not use sudo su for that scenario.
+
+If a legitimate sudo/su command fails, press Enter to retry or type S to skip;
+there are at most three operator-initiated command attempts per stage. The next
+independent scenario still runs. An incomplete scan or missing normalized
+records does not automatically fail the entire run. A host-key or SSH connection
+failure, unexpected result from the intentional invalid test, or unavailable API
+still stops the run. Actual new incident evidence alone determines PASS.
 
 The report checks new normalized evidence and newly reconstructed incident IDs
 through the localhost API, rather than claiming success just because commands
