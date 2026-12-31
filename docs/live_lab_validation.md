@@ -1,39 +1,45 @@
 # Aegis v1.1 — Live Laboratory Validation Guide
 
 This guide covers validating Aegis v1.1 in the authorized **Kali Linux +
-Metasploitable 2** laboratory environment. None of the live steps below were
-executed during Windows development.
+Metasploitable 2** isolated host-only laboratory.
 
 ## Status Summary
 
 - **Verified on Windows 11:** Unit/integration tests, offline `--demo` replay,
   atomic JSON storage, Flask API security headers, deterministic narration, and
-  mocked collector tests.
-- **Pending Kali Linux validation:** Real SSH `auth.log` streaming, live
-  Suricata `fast.log` watching, end-to-end lab clock alignment, and live
-  shutdown behavior.
+  mocked collector/toolkit tests.
+- **Actual Live Run Finding (3/5 rules verified prior to toolkit upgrade):**
+  - `recon_only`, `brute_force_privesc`, and `privesc_via_user_switch` **passed**.
+  - `recon_to_bruteforce` and `recon_to_access` were **correctly rejected** by
+    the engine because Metasploitable's clock (`09:27:55`) was **~6,634 seconds
+    (1h 50m 34s) behind** Kali's clock (`11:18:29`). Because cross-source
+    ordering requires `PORT_SCAN` strictly before SSH events within `600s`,
+    the engine behaved accurately.
+- **Pending Kali Linux rerun:** Sync VM clocks, verify Suricata monitors the
+  host-only route interface, and re-run `bash simulate/attack_sim.sh` for 5/5.
 
 ## Prerequisites
 
 - Isolated host-only lab network (no internet exposure).
 - Python 3.11+ with `venv`.
 - Existing SSH key with read access to remote `/var/log/auth.log`.
-- Known SSH host key entry in a dedicated `known_hosts` file (do **not**
+- Verified SSH host key entry in a dedicated `known_hosts` file (do **not**
   disable host key checking).
-- Suricata running locally on Kali and writing `/var/log/suricata/fast.log`.
-- Synchronized system clocks between Kali and Metasploitable 2 (NTP or manual
-  check before testing; skewed clocks break cross-source time windows).
+- Suricata running locally on Kali and monitoring the **exact interface** that
+  routes to the lab target (e.g., `eth1` or `vboxnet0`).
+- **Synchronized clocks and matching timezones** between Kali and
+  Metasploitable 2 (or configure `AEGIS_SOURCE_TIMEZONE` if timezones differ).
 
 ## Setup
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv-v11
+source .venv-v11/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
 ```
 
-Set the following in `.env` (never commit `.env` or private keys):
+Set in `.env` (never commit `.env` or private keys):
 
 - `AEGIS_BIND_HOST=127.0.0.1`
 - `AEGIS_PORT=5000`
@@ -44,90 +50,89 @@ Set the following in `.env` (never commit `.env` or private keys):
 - `AEGIS_REMOTE_AUTH_LOG_PATH=/var/log/auth.log`
 - `AEGIS_SURICATA_LOG_PATH=/var/log/suricata/fast.log`
 - `AEGIS_HOST_ALIASES=<target-ip>=<target-hostname>`
-- `AEGIS_SSH_LEGACY_ALGORITHMS=true` *(only if required by legacy Metasploitable 2 OpenSSH inside the isolated lab)*
+- `AEGIS_SSH_LEGACY_ALGORITHMS=true` *(only inside isolated Metasploitable 2 lab)*
 - `AEGIS_OLLAMA_ENABLED=false`
 
-Populate `known_hosts` with the verified target host key before starting Aegis.
+## Single-Command Guided Live Validation (Kali)
 
-## Startup & Health Checks
-
-1. Run automated tests first:
+1. Synchronize clocks between Kali and Metasploitable before starting (for
+   example, via NTP or setting the target clock to match Kali UTC time).
+2. Start Aegis with fresh isolated storage outside the repo:
    ```bash
-   python -m pytest -v
+   RUN_DIR=$(mktemp -d "$HOME/aegis-live-final.XXXXXX")
+   AEGIS_EVENTS_PATH="$RUN_DIR/events.json" AEGIS_INCIDENTS_PATH="$RUN_DIR/incidents.json" python main.py
    ```
-2. Start live monitoring:
+3. In a second terminal, run the single-command validator:
    ```bash
-   python main.py
+   cd ~/aegis
+   source .venv-v11/bin/activate
+   bash simulate/attack_sim.sh
    ```
-3. Verify health and API status:
-   ```bash
-   curl -s http://127.0.0.1:5000/api/status
-   ```
-   Confirm `mode` is `"live"`, `status` is `"running"` (not `"degraded"`), and
-   `collectors.auth_reader.status`, `collectors.suricata_reader.status`, and
-   `collectors.engine.status` are all `"running"`.
-4. Open `http://127.0.0.1:5000` and confirm header shows `Live Monitoring`.
 
-## Guided live validation (Kali)
+What `simulate/validate_live.py` does automatically:
 
-After the collectors and dashboard are running, open a second terminal:
+1. **Preflight checks (aborts before timed stages if anything fails):**
+   - Validates `AEGIS_TARGET_HOST` is a directly connected private IPv4 lab host.
+   - Identifies the route interface and confirms a running Suricata process is
+     monitoring that interface.
+   - Checks TCP reachability to `<target>:<ssh_port>`.
+   - Confirms live Aegis API and all three collectors (`auth_reader`,
+     `suricata_reader`, `engine`) are healthy.
+   - Checks SSH key auth, local vs target UTC clock skew (default limit
+     `5.0s`, configurable via `--max-clock-skew`), timezone offset
+     compatibility, and `AEGIS_HOST_ALIASES` vs remote `hostname`.
+2. **Secure hidden credential prompt (once at startup):**
+   - Prompts once via `getpass` for legitimate `sudo` and `su` passwords.
+   - Kept strictly in memory for the run, cleared in `finally`, never placed in
+     command-line args, environment variables, temp files, logs, or JSON reports.
+3. **Timed stages with zero mid-stage manual prompts:**
+   - Stage 1: bounded Nmap scan (`--top-ports 25`) → `recon_only`.
+   - Stage 2: exactly 5 intentional invalid SSH rejections (single generated
+     marker, no wordlists) → `recon_to_bruteforce`.
+   - Stage 3: key-based SSH + `sudo -S whoami` → `recon_to_access`,
+     `brute_force_privesc`.
+   - Stage 4: separate SSH session + PTY `su <account> -c whoami` →
+     `privesc_via_user_switch`.
+4. **Automatic API verification & diagnostic report:**
+   - Verifies only **fresh** evidence and incident IDs via `127.0.0.1`.
+   - Recognizes and reports legitimately suppressed `recon_only` incidents.
+   - On any unverified rule, automatically prints a credential-free diagnostic
+     report showing observed/expected sources, normalized hosts, event counts,
+     stage time differences (flagging clock skew/reversed order or window
+     overflow), matched/missing conditions, and preflight clock details.
+
+### Independent Scenario Execution & Options
 
 ```bash
-source .venv-v11/bin/activate  # or activate your project's own virtual environment
-bash simulate/attack_sim.sh
+# Run only user switching (without repeating earlier stages):
+bash simulate/attack_sim.sh --switch-only
+
+# Run any subset of scenarios (recon, failures, sudo, switch):
+bash simulate/attack_sim.sh --scenarios recon,failures
+bash simulate/attack_sim.sh --scenarios switch --switch-account root
+
+# Save a sanitized JSON report (no credentials included):
+bash simulate/attack_sim.sh --json-report /tmp/aegis-validation.json
 ```
-
-The guided test reads the existing Aegis configuration, restricts the target to a
-directly connected private IPv4 lab address, and requires explicit operator
-authorization (press Enter after checking the displayed target; Ctrl+C cancels). It generates exactly five intentional authentication rejections
-using one generated invalid test marker (no wordlists or actual passwords
-stored), followed by authorized key authentication, sudo, and a distinct
-direct user switch. Enter only the legitimate lab passwords when prompted by
-sudo or su. Account switching defaults to root; use `--switch-account` for a
-different authorized local account. Do not use sudo su for that scenario.
-
-If a legitimate sudo/su command fails, press Enter to retry or type S to skip;
-there are at most three operator-initiated command attempts per stage. The next
-independent scenario still runs. An incomplete scan or missing normalized
-records does not automatically fail the entire run. A host-key or SSH connection
-failure, unexpected result from the intentional invalid test, or unavailable API
-still stops the run. Actual new incident evidence alone determines PASS.
-
-The report checks new normalized evidence and newly reconstructed incident IDs
-through the localhost API, rather than claiming success just because commands
-ran. A standalone reconnaissance incident may later become suppressed; the
-earlier verified match counts. To test only the fifth detection, pass
-`--switch-only`.
-
-For a clean run without deleting earlier evidence, start Aegis with separate
-storage outside the repository:
-
-```bash
-RUN_DIR=$(mktemp -d "$HOME/aegis-live-final.XXXXXX")
-printf 'Live evidence directory: %s\n' "$RUN_DIR"
-AEGIS_EVENTS_PATH="$RUN_DIR/events.json" AEGIS_INCIDENTS_PATH="$RUN_DIR/incidents.json" python main.py
-```
-
-The live Suricata reader starts at the end of its existing log to avoid
-replaying historical alerts into a fresh run.
 
 ## Acceptance Checklist (Authorized Lab Evidence)
 
-- [ ] `recon_only`: Standalone `PORT_SCAN` or `SERVICE_PROBE` appears as `MEDIUM`.
-- [ ] `recon_to_bruteforce`: Recon + ≥3 failed SSH logins creates `HIGH` and suppresses its underlying `recon_only`.
-- [ ] `recon_to_access`: Recon + successful SSH login creates `HIGH` and suppresses its underlying `recon_only`.
-- [ ] `brute_force_privesc`: ≥5 failed logins + login + `sudo` by same session account creates `CRITICAL` with accurate failure count and `inferred` sudo attribution.
-- [ ] `privesc_via_user_switch`: SSH login + `su` preserves source/target accounts and creates `MEDIUM`.
-- [ ] Repeating the same evidence does not duplicate incidents.
-- [ ] Dashboard timeline, rationale, limitations, and supporting evidence render cleanly.
+- [ ] `recon_only`: Standalone `PORT_SCAN` or `SERVICE_PROBE` appears as `MEDIUM` (may later show legitimately suppressed by a larger chain).
+- [ ] `recon_to_bruteforce`: Recon + ≥3 failed SSH logins creates `HIGH` and suppresses underlying `recon_only`.
+- [ ] `recon_to_access`: Recon + successful SSH login creates `HIGH` and suppresses underlying `recon_only`.
+- [ ] `brute_force_privesc`: ≥5 same-account failed logins + login + valid-session `sudo` creates `CRITICAL`.
+- [ ] `privesc_via_user_switch`: SSH login + valid-session `su` preserves source/target accounts and creates `MEDIUM`.
 - [ ] Stopping with `Ctrl+C` exits cleanly and leaves valid JSON files.
 
 ## Troubleshooting
 
-- **`status: "degraded"` with `auth_reader: "error"`:** Check SSH error message
-  printed on startup (key permissions `600`, `known_hosts` match, legacy flag
-  for Metasploitable 2 OpenSSH).
+- **Clock skew failure in preflight:** Sync Metasploitable's clock with Kali's
+  UTC clock before retrying; cross-source correlation intentionally rejects
+  reversed or >600s-apart timestamps.
+- **Suricata interface mismatch:** Restart Suricata with `-i <route_interface>`
+  matching the interface printed by the validator preflight.
+- **`status: "degraded"` with `auth_reader: "error"`:** Check SSH key
+  permissions (`600`), `known_hosts` match, and `AEGIS_SSH_LEGACY_ALGORITHMS=true`
+  for Metasploitable 2 OpenSSH.
 - **No cross-source matches:** Verify `AEGIS_HOST_ALIASES` maps the Suricata
-  `dest_ip` to the hostname recorded in `auth.log`, and verify clock alignment.
-- **No Suricata events:** Confirm Suricata is writing new alerts to the exact
-  path configured in `AEGIS_SURICATA_LOG_PATH`.
+  `dest_ip` to the hostname recorded in `auth.log`.
