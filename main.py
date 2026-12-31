@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
 import threading
 import time
 from typing import Optional, Sequence
@@ -12,6 +11,7 @@ from api.app import CollectorHealth, create_app
 from config import AegisConfig, load_config
 from demo.runner import run_demo_server
 from engine.incident_store import reconcile_and_persist_incidents
+from engine.time_utils import resolve_live_reference_time
 from parser.auth_parser import AuthLogParser
 from parser.event_store import load_events, save_event
 from parser.remote_log_reader import stream_logs
@@ -101,11 +101,16 @@ def run_engine_loop(
     while stop_event is None or not stop_event.is_set():
         try:
             events = load_events(path=config.events_path)
+            ref_time = resolve_live_reference_time(
+                (e.get("timestamp") for e in events),
+                source_timezone=config.source_timezone,
+            )
             result = reconcile_and_persist_incidents(
                 events,
                 incidents_path=config.incidents_path,
                 host_aliases=config.host_aliases,
-                reference_time=datetime.now(),
+                reference_time=ref_time,
+                source_timezone=config.source_timezone,
             )
             if health:
                 health.set_status("engine", "running")
@@ -160,6 +165,7 @@ def run_live(port_override: Optional[int] = None) -> None:
     tracker = SessionTracker(
         session_ttl_seconds=config.session_ttl_seconds,
         host_aliases=config.host_aliases,
+        source_timezone=config.source_timezone,
     )
     print("[Aegis] Starting live monitoring...")
 

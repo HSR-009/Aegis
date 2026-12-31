@@ -13,7 +13,8 @@ ATTACK_CHAINS = [
         "severity": "CRITICAL",
         "link_by": "source_ip",
         "match_target_host": True,
-        "require_account_continuity_from_step": 1,
+        "require_account_continuity_from_step": 0,
+        "require_valid_session_from_step": 1,
         "time_window_seconds": 300,
         "steps": [
             {"event_type": "SSH_FAILED_LOGIN", "min_count": 5},
@@ -62,6 +63,7 @@ ATTACK_CHAINS = [
         "link_by": "user",
         "match_target_host": True,
         "require_source_ip_consistency": True,
+        "require_valid_session_from_step": 0,
         "time_window_seconds": 300,
         "steps": [
             {"event_type": "SSH_SUCCESS_LOGIN", "min_count": 1},

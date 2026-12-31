@@ -130,12 +130,15 @@ auth.log / Suricata fast.log  (or demo/fixtures/* in --demo mode)
 | `recon_only` | Reconnaissance Activity | `MEDIUM` | `source_ip` | `600s` | `PORT_SCAN` OR `SERVICE_PROBE` (min 1) |
 | `recon_to_bruteforce` | Reconnaissance and SSH Login Failures | `HIGH` | `source_ip` | `600s` | Recon (`any_of`) → `SSH_FAILED_LOGIN` (min 3) |
 | `recon_to_access` | Reconnaissance Followed by SSH Access | `HIGH` | `source_ip` | `600s` | Recon (`any_of`) → `SSH_SUCCESS_LOGIN` (min 1) |
-| `brute_force_privesc` | SSH Failures, Login and Sudo Activity | `CRITICAL` | `source_ip` | `300s` | `SSH_FAILED_LOGIN` (min 5) → `SSH_SUCCESS_LOGIN` (min 1) → same-account `SUDO_EXECUTION` (min 1) |
-| `privesc_via_user_switch` | SSH Login and User Switching | `MEDIUM` | `user` | `300s` | `SSH_SUCCESS_LOGIN` (min 1) → `USER_SWITCH` (min 1, non-conflicting observed IP) |
+| `brute_force_privesc` | SSH Failures, Login and Sudo Activity | `CRITICAL` | `source_ip` | `300s` | Same-account `SSH_FAILED_LOGIN` (min 5) → `SSH_SUCCESS_LOGIN` (min 1) → valid-session `SUDO_EXECUTION` (min 1) |
+| `privesc_via_user_switch` | SSH Login and User Switching | `MEDIUM` | `user` | `300s` | `SSH_SUCCESS_LOGIN` (min 1) → valid-session `USER_SWITCH` (min 1, non-conflicting observed IP) |
 
 All rules require consistent target host identity via configurable
 `AEGIS_HOST_ALIASES`. Equal timestamps are allowed within the same stage but
-never establish ordering across distinct consecutive stages.
+never establish ordering across distinct consecutive stages. Aware ISO
+timestamps (including `Z` and explicit offsets) compare as UTC instants; naive
+timestamps never default silently to UTC (configure `AEGIS_SOURCE_TIMEZONE`
+when mixing aware and naive log sources).
 
 ## Session Attribution & Evidence Limitations
 

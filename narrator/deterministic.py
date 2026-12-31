@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Any, Mapping, Optional
 
 from engine.explainability import build_incident_explanation
+from engine.time_utils import parse_timestamp_compat, to_comparable_timestamp
 
 _NUMBER_WORDS = {
     0: "zero",
@@ -50,8 +51,8 @@ def _parse_dt(iso_ts: Optional[str]) -> Optional[datetime]:
     if not iso_ts:
         return None
     try:
-        return datetime.fromisoformat(iso_ts)
-    except ValueError:
+        return parse_timestamp_compat(iso_ts)
+    except (TypeError, ValueError):
         return None
 
 
@@ -77,7 +78,9 @@ def _gap_phrase(prev_iso: Optional[str], next_iso: Optional[str], *, capitalize:
     t2 = _parse_dt(next_iso)
     if t1 is None or t2 is None or (t1.tzinfo is None) != (t2.tzinfo is None):
         return "Subsequently" if capitalize else "subsequently"
-    delta = (t2 - t1).total_seconds()
+    c1 = to_comparable_timestamp(t1)
+    c2 = to_comparable_timestamp(t2)
+    delta = (c2 - c1).total_seconds()
     if delta == 0:
         return "At the same recorded timestamp" if capitalize else "at the same recorded timestamp"
     if delta < 0:

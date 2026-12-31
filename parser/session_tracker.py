@@ -7,7 +7,10 @@ from datetime import datetime
 import hashlib
 from typing import Mapping, Optional
 
-from engine.reconstruction_engine import normalize_host
+from engine.time_utils import (
+    TimestampCompatibilityError,
+    ensure_comparable_timestamps,
+)
 from parser.event_schema import Event
 
 _ATTRIBUTION_EVENTS = ("SUDO_EXECUTION", "USER_SWITCH")
@@ -25,12 +28,30 @@ class SessionRecord:
     closed_at: Optional[datetime] = None
 
 
-def _ensure_comparable(a: datetime, b: datetime) -> bool:
-    return (a.tzinfo is None) == (b.tzinfo is None)
+def _normalize_host_local(
+    value: Optional[str], host_aliases: Optional[Mapping[str, str]] = None
+) -> Optional[str]:
+    if value is None:
+        return None
+    normalized = str(value).strip().lower()
+    if not normalized:
+        return None
+    if host_aliases:
+        alias_map = {
+            str(k).strip().lower(): str(v).strip().lower()
+            for k, v in host_aliases.items()
+        }
+        return alias_map.get(normalized, normalized)
+    return normalized
 
 
 def _compute_session_id(
-    host: str, user: str, source_ip: str, started_at: datetime, ssh_pid: Optional[int], seq: int
+    host: str,
+    user: str,
+    source_ip: str,
+    started_at: datetime,
+    ssh_pid: Optional[int],
+    seq: int,
 ) -> str:
     raw = f"{host}|{user}|{source_ip}|{started_at.isoformat()}|{ssh_pid}|{seq}"
     return "sess_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
@@ -43,7 +64,7 @@ class SessionTracker:
     - source_ip_origin: "observed", "inferred", or "unknown"
     - metadata["session_attribution"]:
       "direct", "unique_session", "ambiguous_same_ip",
-      "ambiguous_multi_ip", or "none"
+      "ambiguous_multi_ip", "terminated", "expired", or "none"
 
     Multiple simultaneous sessions for the same user/host are treated as
     ambiguous even when they share the same source IP.
@@ -54,24 +75,35 @@ class SessionTracker:
         *,
         session_ttl_seconds: int = 1800,
         host_aliases: Optional[Mapping[str, str]] = None,
+        source_timezone: Optional[str] = None,
     ):
         self.session_ttl_seconds = int(session_ttl_seconds)
         self.host_aliases = dict(host_aliases) if host_aliases else {}
+        self.source_timezone = source_timezone
         self._sessions: dict[tuple[str, str], list[SessionRecord]] = {}
         self._seq = 0
 
     def _canonical_host(self, host: Optional[str]) -> Optional[str]:
-        return normalize_host(host, host_aliases=self.host_aliases)
+        return _normalize_host_local(host, host_aliases=self.host_aliases)
+
+    def _safe_delta(self, later: datetime, earlier: datetime) -> Optional[float]:
+        try:
+            cmp_later, cmp_earlier = ensure_comparable_timestamps(
+                later, earlier, source_timezone=self.source_timezone
+            )
+        except TimestampCompatibilityError:
+            return None
+        return (cmp_later - cmp_earlier).total_seconds()
 
     def _expire_stale(self, key: tuple[str, str], as_of: datetime) -> None:
         records = self._sessions.get(key)
         if not records:
             return
         for rec in records:
-            if not rec.active or not _ensure_comparable(as_of, rec.started_at):
+            if not rec.active:
                 continue
-            age = (as_of - rec.started_at).total_seconds()
-            if age > self.session_ttl_seconds:
+            age = self._safe_delta(as_of, rec.started_at)
+            if age is not None and age > self.session_ttl_seconds:
                 rec.active = False
 
     def update(self, event: Event) -> None:
@@ -87,17 +119,20 @@ class SessionTracker:
             session_id = _compute_session_id(
                 host, event.user, event.source_ip, event.timestamp, event.pid, self._seq
             )
-            self._sessions.setdefault(key, []).append(
-                SessionRecord(
-                    session_id=session_id,
-                    host=host,
-                    user=event.user,
-                    source_ip=event.source_ip,
-                    started_at=event.timestamp,
-                    ssh_pid=event.pid,
-                    active=True,
-                )
+            record = SessionRecord(
+                session_id=session_id,
+                host=host,
+                user=event.user,
+                source_ip=event.source_ip,
+                started_at=event.timestamp,
+                ssh_pid=event.pid,
+                active=True,
             )
+            self._sessions.setdefault(key, []).append(record)
+            meta = dict(event.metadata) if event.metadata else {}
+            meta["session_id"] = session_id
+            meta.setdefault("session_attribution", "direct")
+            event.metadata = meta
             return
 
         if event.event_type == "SSH_SESSION_CLOSED":
@@ -105,13 +140,13 @@ class SessionTracker:
             if not records:
                 return
             self._expire_stale(key, event.timestamp)
-            active = [
-                r
-                for r in records
-                if r.active
-                and _ensure_comparable(event.timestamp, r.started_at)
-                and r.started_at <= event.timestamp
-            ]
+            active: list[SessionRecord] = []
+            for rec in records:
+                if not rec.active:
+                    continue
+                delta = self._safe_delta(event.timestamp, rec.started_at)
+                if delta is not None and delta >= 0:
+                    active.append(rec)
             if not active:
                 return
 
@@ -138,15 +173,37 @@ class SessionTracker:
         if not records:
             return []
         self._expire_stale(key, event.timestamp)
-        return [
-            r
-            for r in records
-            if r.active
-            and _ensure_comparable(event.timestamp, r.started_at)
-            and 0
-            <= (event.timestamp - r.started_at).total_seconds()
-            <= self.session_ttl_seconds
-        ]
+        result: list[SessionRecord] = []
+        for rec in records:
+            if not rec.active:
+                continue
+            delta = self._safe_delta(event.timestamp, rec.started_at)
+            if delta is not None and 0 <= delta <= self.session_ttl_seconds:
+                result.append(rec)
+        return result
+
+    def _classify_no_active_reason(self, event: Event) -> str:
+        host = self._canonical_host(event.host)
+        if not host or not event.user:
+            return "none"
+        records = self._sessions.get((host, event.user)) or []
+        has_terminated = False
+        has_expired = False
+        for rec in records:
+            delta = self._safe_delta(event.timestamp, rec.started_at)
+            if delta is None or delta < 0:
+                continue
+            if rec.closed_at is not None:
+                closed_delta = self._safe_delta(event.timestamp, rec.closed_at)
+                if closed_delta is not None and closed_delta >= 0:
+                    has_terminated = True
+            elif delta > self.session_ttl_seconds:
+                has_expired = True
+        if has_terminated:
+            return "terminated"
+        if has_expired:
+            return "expired"
+        return "none"
 
     def enrich(self, event: Event) -> Event:
         """Annotate source attribution and session certainty without fabricating IPs."""
@@ -178,7 +235,8 @@ class SessionTracker:
         event.source_ip = None
         event.source_ip_origin = "unknown"
         if len(candidates) == 0:
-            meta["session_attribution"] = "none"
+            reason = self._classify_no_active_reason(event)
+            meta["session_attribution"] = reason
             meta["candidate_session_count"] = 0
         else:
             distinct_ips = sorted({r.source_ip for r in candidates})

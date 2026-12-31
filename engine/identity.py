@@ -8,13 +8,12 @@ import json
 from typing import Any, Iterable, Mapping, Optional
 
 
+from engine.time_utils import parse_timestamp_compat
+
+
 def normalize_timestamp_iso(value: Any) -> str:
     """Return a canonical ISO 8601 timestamp string."""
-    if isinstance(value, datetime):
-        return value.isoformat()
-    if isinstance(value, str):
-        return datetime.fromisoformat(value).isoformat()
-    raise TypeError(f"Unsupported timestamp type: {type(value).__name__}")
+    return parse_timestamp_compat(value).isoformat()
 
 
 def canonical_event_fingerprint(event: Mapping[str, Any]) -> str:

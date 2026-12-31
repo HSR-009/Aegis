@@ -105,6 +105,15 @@ without requiring SSH, Suricata, Ollama, or live lab hosts:
   `test_final_hardening.py`: API hardening, redaction, `met` vs `exceeded`
   rationale, grammar, same-IP ambiguity, collector health, guarded legacy
   scripts, full offline demo manifest verification, and end-to-end replay.
+- `test_review_regressions.py`: regression tests added after independent review
+  covering three reproduced edge cases — (1) cross-account `brute_force_privesc`
+  continuity from Stage 0 through Stage 2 (rejecting mixed-account failures while
+  discovering interleaved same-account sequences), (2) session validity and
+  `session_id` matching (rejecting `terminated`, `expired`, `none`, ambiguous,
+  and explicit `unknown` attribution while supporting reauthentication), and
+  (3) minimum timestamp compatibility via `engine/time_utils.py` (UTC `Z`,
+  explicit offsets, configurable `AEGIS_SOURCE_TIMEZONE`, live reference time,
+  and preserving original timestamp strings without assuming UTC).
 
 ## 4. Remaining Limitations
 

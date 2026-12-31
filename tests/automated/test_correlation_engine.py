@@ -107,7 +107,7 @@ def test_recon_to_access_positive_with_either_recon_type(recon_type: str):
 
 def test_brute_force_privesc_positive_with_exact_min_counts():
     events = [
-        _ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)
+        _ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)
     ] + [
         _ev("SSH_SUCCESS_LOGIN", 20, user="alice"),
         _ev("SUDO_EXECUTION", 35, user="alice"),
@@ -118,7 +118,7 @@ def test_brute_force_privesc_positive_with_exact_min_counts():
     assert inc["chain_id"] == "brute_force_privesc"
     assert inc["severity"] == "CRITICAL"
     assert inc["user"] == "alice"
-    assert inc["accounts"] == ["alice", "root"]
+    assert inc["accounts"] == ["alice"]
     assert len(inc["events"]) == 7
     assert "privilege escalation" not in inc["name"].lower()
 
@@ -187,11 +187,11 @@ def test_exact_window_boundary_inclusive_and_out_of_window_rejected():
     assert len(match_all_chains(within, _rule("recon_to_access"))) == 1
     assert match_all_chains(outside, _rule("recon_to_access")) == []
 
-    bf_within = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    bf_within = [_ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 150, user="alice"),
         _ev("SUDO_EXECUTION", 300, user="alice"),
     ]
-    bf_outside = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    bf_outside = [_ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 150, user="alice"),
         _ev("SUDO_EXECUTION", 301, user="alice"),
     ]
@@ -431,14 +431,15 @@ def test_cross_host_mismatch_prevented_and_alias_supported():
 
 
 def test_unrelated_account_mismatch_rejected_and_candidate_account_found():
-    mismatch = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    # Alice's failures cannot satisfy bob's login/sudo.
+    mismatch = [_ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 10, user="alice"),
         _ev("SUDO_EXECUTION", 20, user="bob"),
     ]
     assert reconstruct_incidents(mismatch, chains=[_rule("brute_force_privesc")]) == []
 
-    # Alice logs in without sudo; bob logs in and runs sudo from the same IP.
-    mixed = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    # Same-account failures for bob match bob's login/sudo even when alice logs in first.
+    mixed = [_ev("SSH_FAILED_LOGIN", i, user="bob") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 10, user="alice"),
         _ev("SSH_SUCCESS_LOGIN", 15, user="bob"),
         _ev("SUDO_EXECUTION", 25, user="bob"),
@@ -456,7 +457,7 @@ def test_unrelated_account_mismatch_rejected_and_candidate_account_found():
 
 
 def test_stable_incident_ids_and_deterministic_shuffled_order():
-    base_events = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    base_events = [_ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 20, user="alice"),
         _ev("SUDO_EXECUTION", 35, user="alice"),
     ]

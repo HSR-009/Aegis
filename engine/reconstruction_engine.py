@@ -10,6 +10,19 @@ from typing import Any, Iterable, Mapping, Optional
 
 from engine.chain_rules import ATTACK_CHAINS
 from engine.identity import assign_event_ids, compute_incident_id
+from engine.time_utils import (
+    ensure_comparable_timestamps,
+    parse_timestamp_compat,
+    to_comparable_timestamp,
+)
+
+_INVALID_SESSION_ATTRIBUTIONS = {
+    "ambiguous_same_ip",
+    "ambiguous_multi_ip",
+    "terminated",
+    "expired",
+    "none",
+}
 
 _SESSION_USER_PRIORITY = (
     "SSH_SUCCESS_LOGIN",
@@ -31,11 +44,16 @@ class ChainMatch:
 
 
 def _parse_timestamp(value: Any) -> datetime:
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str):
-        return datetime.fromisoformat(value)
-    raise TypeError(f"Unsupported timestamp type: {type(value).__name__}")
+    return parse_timestamp_compat(value)
+
+
+def _cmp_key(
+    event: Mapping[str, Any], source_timezone: Optional[str] = None
+) -> tuple[datetime, str]:
+    return (
+        to_comparable_timestamp(event["timestamp"], source_timezone=source_timezone),
+        str(event["event_id"]),
+    )
 
 
 def _prepare_events(events: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -98,8 +116,10 @@ def group_events_for_chain(
     events: Iterable[Mapping[str, Any]],
     chain: Mapping[str, Any],
     host_aliases: Optional[Mapping[str, str]] = None,
+    *,
+    source_timezone: Optional[str] = None,
 ) -> dict[tuple[Optional[str], Any], list[dict[str, Any]]]:
-    """Group events by (target_host, link_key) sorted by (timestamp, event_id)."""
+    """Group events by (target_host, link_key) sorted by (comparable_timestamp, event_id)."""
     prepared = _prepare_events(events)
     link_field = chain["link_by"]
     match_target_host = chain.get("match_target_host", True)
@@ -126,7 +146,13 @@ def group_events_for_chain(
         groups[(target_host, link_value)].append(event)
 
     for group_key in groups:
-        groups[group_key].sort(key=lambda e: (e["timestamp"], e["event_id"]))
+        if len(groups[group_key]) > 1:
+            first_ts = groups[group_key][0]["timestamp"]
+            for ev in groups[group_key][1:]:
+                ensure_comparable_timestamps(
+                    first_ts, ev["timestamp"], source_timezone=source_timezone
+                )
+        groups[group_key].sort(key=lambda e: _cmp_key(e, source_timezone=source_timezone))
     return dict(groups)
 
 
@@ -167,12 +193,42 @@ def _validate_positive_count(req: Mapping[str, Any]) -> int:
     return count
 
 
+def _session_is_valid_for_stage(
+    event: Mapping[str, Any],
+    *,
+    required_session_id: Optional[str],
+) -> bool:
+    """Enforce session validity while preserving legacy records lacking metadata."""
+    meta = event.get("metadata") or {}
+    sess_attr = meta.get("session_attribution")
+    origin = event.get("source_ip_origin")
+
+    if sess_attr in _INVALID_SESSION_ATTRIBUTIONS:
+        return False
+
+    if sess_attr == "unique_session":
+        ev_session_id = meta.get("session_id")
+        if required_session_id and ev_session_id and ev_session_id != required_session_id:
+            return False
+        return True
+
+    if sess_attr == "direct":
+        return True
+
+    # Missing session_attribution: reject explicit unknown attribution, allow legacy None.
+    if origin == "unknown":
+        return False
+    return True
+
+
 def _event_is_compatible(
     event: Mapping[str, Any],
     *,
     required_account: Optional[str],
     required_source_ip: Optional[str],
     check_source_ip: bool,
+    require_valid_session: bool = False,
+    required_session_id: Optional[str] = None,
 ) -> bool:
     if required_account is not None and event.get("user") != required_account:
         return False
@@ -180,9 +236,12 @@ def _event_is_compatible(
         event_ip = event.get("source_ip")
         if event_ip is not None and event_ip != required_source_ip:
             return False
-    # Never allow ambiguous session attribution to complete a rule requiring
-    # session association (even when multiple sessions share one IP).
-    if check_source_ip or required_account is not None:
+    if require_valid_session:
+        if not _session_is_valid_for_stage(
+            event, required_session_id=required_session_id
+        ):
+            return False
+    elif check_source_ip or required_account is not None:
         meta = event.get("metadata") or {}
         if str(meta.get("session_attribution") or "").startswith("ambiguous_"):
             return False
@@ -228,6 +287,9 @@ def _match_single_stage(
     required_account: Optional[str],
     required_source_ip: Optional[str],
     check_source_ip: bool,
+    require_valid_session: bool = False,
+    required_session_id: Optional[str] = None,
+    source_timezone: Optional[str] = None,
 ) -> Optional[tuple[list[int], datetime, dict[str, Any]]]:
     """Match a single stage forward from start_idx within the correlation deadline.
 
@@ -255,9 +317,14 @@ def _match_single_stage(
             required_account=required_account,
             required_source_ip=required_source_ip,
             check_source_ip=check_source_ip,
+            require_valid_session=require_valid_session,
+            required_session_id=required_session_id,
         ):
             return None
-        if anchor_event["timestamp"] > deadline:
+        anchor_cmp = to_comparable_timestamp(
+            anchor_event["timestamp"], source_timezone=source_timezone
+        )
+        if anchor_cmp > deadline:
             return None
 
     if op == "ordered":
@@ -267,7 +334,9 @@ def _match_single_stage(
 
         for idx in range(start_idx, len(events)):
             event = events[idx]
-            ts = event["timestamp"]
+            ts = to_comparable_timestamp(
+                event["timestamp"], source_timezone=source_timezone
+            )
             if ts > deadline:
                 break
             if idx in used_indices:
@@ -281,13 +350,17 @@ def _match_single_stage(
                 required_account=required_account,
                 required_source_ip=required_source_ip,
                 check_source_ip=check_source_ip,
+                require_valid_session=require_valid_session,
+                required_session_id=required_session_id,
             ):
                 continue
 
             matched_indices.append(idx)
             if len(matched_indices) >= needed:
                 matched_events = [events[i] for i in matched_indices]
-                stage_end = matched_events[-1]["timestamp"]
+                stage_end = to_comparable_timestamp(
+                    matched_events[-1]["timestamp"], source_timezone=source_timezone
+                )
                 return (
                     matched_indices,
                     stage_end,
@@ -300,7 +373,9 @@ def _match_single_stage(
 
         for idx in range(start_idx, len(events)):
             event = events[idx]
-            ts = event["timestamp"]
+            ts = to_comparable_timestamp(
+                event["timestamp"], source_timezone=source_timezone
+            )
             if ts > deadline:
                 break
             if idx in used_indices:
@@ -312,6 +387,8 @@ def _match_single_stage(
                 required_account=required_account,
                 required_source_ip=required_source_ip,
                 check_source_ip=check_source_ip,
+                require_valid_session=require_valid_session,
+                required_session_id=required_session_id,
             ):
                 continue
 
@@ -330,7 +407,9 @@ def _match_single_stage(
             ):
                 matched_indices = sorted(i for bucket in collected for i in bucket)
                 matched_events = [events[i] for i in matched_indices]
-                stage_end = matched_events[-1]["timestamp"]
+                stage_end = to_comparable_timestamp(
+                    matched_events[-1]["timestamp"], source_timezone=source_timezone
+                )
                 return (
                     matched_indices,
                     stage_end,
@@ -343,7 +422,9 @@ def _match_single_stage(
 
     for idx in range(start_idx, len(events)):
         event = events[idx]
-        ts = event["timestamp"]
+        ts = to_comparable_timestamp(
+            event["timestamp"], source_timezone=source_timezone
+        )
         if ts > deadline:
             break
         if idx in used_indices:
@@ -355,6 +436,8 @@ def _match_single_stage(
             required_account=required_account,
             required_source_ip=required_source_ip,
             check_source_ip=check_source_ip,
+            require_valid_session=require_valid_session,
+            required_session_id=required_session_id,
         ):
             continue
 
@@ -364,7 +447,9 @@ def _match_single_stage(
                 if len(branch_collected[b_idx]) >= req["min_count"]:
                     matched_indices = branch_collected[b_idx]
                     matched_events = [events[i] for i in matched_indices]
-                    stage_end = matched_events[-1]["timestamp"]
+                    stage_end = to_comparable_timestamp(
+                        matched_events[-1]["timestamp"], source_timezone=source_timezone
+                    )
                     return (
                         matched_indices,
                         stage_end,
@@ -389,9 +474,12 @@ def _match_from_stage(
     used_indices: set[int],
     *,
     continuity_step: Optional[int],
+    valid_session_step: Optional[int],
     required_account: Optional[str],
     required_source_ip: Optional[str],
+    required_session_id: Optional[str],
     check_source_ip: bool,
+    source_timezone: Optional[str] = None,
 ) -> Optional[tuple[list[int], list[dict[str, Any]]]]:
     if stage_index >= len(steps):
         return [], []
@@ -399,10 +487,29 @@ def _match_from_stage(
     step = steps[stage_index]
     is_first = stage_index == 0
     search_idx = start_idx
+    require_valid_session = (
+        valid_session_step is not None and stage_index > valid_session_step
+    )
 
     while search_idx < len(events):
-        if events[search_idx]["timestamp"] > deadline:
+        if (
+            to_comparable_timestamp(
+                events[search_idx]["timestamp"], source_timezone=source_timezone
+            )
+            > deadline
+        ):
             return None
+
+        stage_account = required_account
+        if (
+            is_first
+            and continuity_step is not None
+            and continuity_step == 0
+            and stage_account is None
+        ):
+            stage_account = events[search_idx].get("user")
+            if not stage_account:
+                return None
 
         stage_result = _match_single_stage(
             events,
@@ -413,27 +520,38 @@ def _match_from_stage(
             stage_index,
             used_indices,
             is_first_stage=is_first,
-            required_account=required_account,
+            required_account=stage_account,
             required_source_ip=required_source_ip,
             check_source_ip=check_source_ip,
+            require_valid_session=require_valid_session,
+            required_session_id=required_session_id,
+            source_timezone=source_timezone,
         )
         if stage_result is None:
             return None
 
         stage_indices, stage_end, stage_info = stage_result
         next_used = used_indices | set(stage_indices)
-        next_account = required_account
+        next_account = stage_account
         next_source_ip = required_source_ip
+        next_session_id = required_session_id
 
         if continuity_step is not None and stage_index == continuity_step:
             acct = events[stage_indices[-1]].get("user")
             if not acct:
+                if is_first:
+                    return None
                 search_idx = stage_indices[0] + 1
                 continue
             next_account = acct
 
         if check_source_ip and stage_index == 0:
             next_source_ip = events[stage_indices[0]].get("source_ip")
+
+        if valid_session_step is not None and stage_index == valid_session_step:
+            next_session_id = (
+                events[stage_indices[-1]].get("metadata") or {}
+            ).get("session_id")
 
         downstream = _match_from_stage(
             events,
@@ -444,20 +562,20 @@ def _match_from_stage(
             deadline,
             next_used,
             continuity_step=continuity_step,
+            valid_session_step=valid_session_step,
             required_account=next_account,
             required_source_ip=next_source_ip,
+            required_session_id=next_session_id,
             check_source_ip=check_source_ip,
+            source_timezone=source_timezone,
         )
         if downstream is not None:
             rest_indices, rest_stages = downstream
             return stage_indices + rest_indices, [stage_info] + rest_stages
 
-        # Retry with a later candidate only when this stage establishes session
-        # account constraints for downstream stages.
-        should_retry = (
-            not is_first
-            and continuity_step is not None
-            and stage_index == continuity_step
+        should_retry = not is_first and (
+            (continuity_step is not None and stage_index == continuity_step)
+            or (valid_session_step is not None and stage_index == valid_session_step)
         )
         if not should_retry:
             return None
@@ -472,19 +590,28 @@ def match_all_chains(
     *,
     target_host: Optional[str] = None,
     host_aliases: Optional[Mapping[str, str]] = None,
+    source_timezone: Optional[str] = None,
 ) -> list[ChainMatch]:
     """Find all non-overlapping sequential matches for a rule within an event stream."""
     events = _prepare_events(events_for_key)
     if not events:
         return []
 
-    events.sort(key=lambda e: (e["timestamp"], e["event_id"]))
+    if len(events) > 1:
+        first_ts = events[0]["timestamp"]
+        for ev in events[1:]:
+            ensure_comparable_timestamps(
+                first_ts, ev["timestamp"], source_timezone=source_timezone
+            )
+    events.sort(key=lambda e: _cmp_key(e, source_timezone=source_timezone))
+
     steps = chain["steps"]
     if not steps:
         return []
 
     window = timedelta(seconds=chain["time_window_seconds"])
     continuity_step = chain.get("require_account_continuity_from_step")
+    valid_session_step = chain.get("require_valid_session_from_step")
     check_source_ip = bool(chain.get("require_source_ip_consistency", False))
 
     matches: list[ChainMatch] = []
@@ -497,9 +624,13 @@ def match_all_chains(
             continue
 
         anchor_event = events[anchor_idx]
-        deadline = anchor_event["timestamp"] + window
+        deadline = (
+            to_comparable_timestamp(
+                anchor_event["timestamp"], source_timezone=source_timezone
+            )
+            + window
+        )
 
-        # Guard account/source consistency on anchor when check_source_ip applies.
         result = _match_from_stage(
             events,
             steps,
@@ -509,9 +640,12 @@ def match_all_chains(
             deadline=deadline,
             used_indices=set(consumed),
             continuity_step=continuity_step,
+            valid_session_step=valid_session_step,
             required_account=None,
             required_source_ip=None,
+            required_session_id=None,
             check_source_ip=check_source_ip,
+            source_timezone=source_timezone,
         )
         if result is None:
             anchor_idx += 1
@@ -583,12 +717,16 @@ def build_incident(
     target_host: Optional[str] = None,
     context_key: Optional[Mapping[str, Any]] = None,
     host_aliases: Optional[Mapping[str, str]] = None,
+    source_timezone: Optional[str] = None,
 ) -> dict[str, Any]:
     """Construct an incident dictionary with deterministic identity and stage evidence."""
     prepared = _prepare_events(matched_events)
-    prepared.sort(key=lambda e: (e["timestamp"], e["event_id"]))
+    prepared.sort(key=lambda e: _cmp_key(e, source_timezone=source_timezone))
     start = prepared[0]["timestamp"]
     end = prepared[-1]["timestamp"]
+    start_cmp, end_cmp = ensure_comparable_timestamps(
+        start, end, source_timezone=source_timezone
+    )
 
     link_by = chain["link_by"]
     resolved_target = target_host or (match_info.target_host if match_info else None)
@@ -629,7 +767,7 @@ def build_incident(
         "user": _select_primary_user(prepared),
         "start_time": start.isoformat(),
         "end_time": end.isoformat(),
-        "duration_seconds": (end - start).total_seconds(),
+        "duration_seconds": (end_cmp - start_cmp).total_seconds(),
         "events": serializable_events,
         "narrative": None,
         "link_by": link_by,
@@ -646,6 +784,7 @@ def reconstruct_incidents(
     chains: Optional[Iterable[Mapping[str, Any]]] = None,
     *,
     host_aliases: Optional[Mapping[str, str]] = None,
+    source_timezone: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     """Pure correlation function returning all matched incidents without side effects."""
     prepared = _prepare_events(events)
@@ -653,7 +792,12 @@ def reconstruct_incidents(
     incidents: list[dict[str, Any]] = []
 
     for chain in active_chains:
-        groups = group_events_for_chain(prepared, chain, host_aliases=host_aliases)
+        groups = group_events_for_chain(
+            prepared,
+            chain,
+            host_aliases=host_aliases,
+            source_timezone=source_timezone,
+        )
         for (target_host, _link_value), group_events in sorted(
             groups.items(), key=lambda kv: (str(kv[0][0] or ""), str(kv[0][1]))
         ):
@@ -662,6 +806,7 @@ def reconstruct_incidents(
                 chain,
                 target_host=target_host,
                 host_aliases=host_aliases,
+                source_timezone=source_timezone,
             ):
                 incident = build_incident(
                     chain,
@@ -670,6 +815,7 @@ def reconstruct_incidents(
                     target_host=match.target_host,
                     context_key=match.context_key,
                     host_aliases=host_aliases,
+                    source_timezone=source_timezone,
                 )
                 incidents.append(incident)
 
@@ -680,7 +826,10 @@ def run_engine(
     events_path: str = "data/events.json",
     *,
     host_aliases: Optional[Mapping[str, str]] = None,
+    source_timezone: Optional[str] = None,
 ) -> list[dict[str, Any]]:
     """Load events and reconstruct candidate incidents without persisting."""
     events = load_events(events_path)
-    return reconstruct_incidents(events, host_aliases=host_aliases)
+    return reconstruct_incidents(
+        events, host_aliases=host_aliases, source_timezone=source_timezone
+    )

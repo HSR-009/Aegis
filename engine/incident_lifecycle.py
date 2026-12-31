@@ -12,10 +12,16 @@ from engine.chain_rules import ATTACK_CHAINS
 from engine.explainability import build_incident_explanation
 from engine.identity import assign_event_ids
 from engine.reconstruction_engine import (
+    _session_is_valid_for_stage,
     _stage_operator,
     _stage_requirements,
     get_target_host,
     reconstruct_incidents,
+)
+from engine.time_utils import (
+    ensure_comparable_timestamps,
+    parse_timestamp_compat,
+    to_comparable_timestamp,
 )
 from narrator.deterministic import generate_deterministic_narrative
 
@@ -57,19 +63,13 @@ class ProcessingResult:
 
 
 def _parse_dt(value: Any) -> datetime:
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str):
-        return datetime.fromisoformat(value)
-    raise TypeError(f"Unsupported timestamp type: {type(value).__name__}")
+    return parse_timestamp_compat(value)
 
 
-def _ensure_comparable(a: datetime, b: datetime) -> None:
-    if (a.tzinfo is None) != (b.tzinfo is None):
-        raise ValueError(
-            "Cannot compare timezone-aware and naive datetimes; "
-            "normalize timestamps consistently."
-        )
+def _ensure_comparable(
+    a: datetime, b: datetime, source_timezone: Optional[str] = None
+) -> tuple[datetime, datetime]:
+    return ensure_comparable_timestamps(a, b, source_timezone=source_timezone)
 
 
 def _compute_observed_counts(events: Iterable[Mapping[str, Any]]) -> dict[str, int]:
@@ -92,6 +92,7 @@ def _resolve_reference_time(
     explicit_reference_time: Optional[datetime],
     events: list[dict[str, Any]],
     existing_incidents: list[dict[str, Any]],
+    source_timezone: Optional[str] = None,
 ) -> Optional[datetime]:
     """Resolve deterministic reference time without consulting wall-clock time."""
     if explicit_reference_time is not None:
@@ -109,8 +110,11 @@ def _resolve_reference_time(
 
     first = timestamps[0]
     for ts in timestamps[1:]:
-        _ensure_comparable(first, ts)
-    return max(timestamps)
+        _ensure_comparable(first, ts, source_timezone=source_timezone)
+    return max(
+        timestamps,
+        key=lambda t: to_comparable_timestamp(t, source_timezone=source_timezone),
+    )
 
 
 def normalize_incident_record(
@@ -183,12 +187,29 @@ def _prev_stage_boundary(incident: Mapping[str, Any]) -> Optional[datetime]:
     return None
 
 
+def _incident_session_id(incident: Mapping[str, Any], chain: Mapping[str, Any]) -> Optional[str]:
+    step = chain.get("require_valid_session_from_step")
+    if step is None:
+        return None
+    stages = incident.get("matched_stages") or []
+    if step >= len(stages):
+        return None
+    stage_ids = set(str(eid) for eid in stages[step].get("event_ids") or [])
+    for ev in incident.get("events") or []:
+        if str(ev.get("event_id") or "") in stage_ids:
+            sid = (ev.get("metadata") or {}).get("session_id")
+            if sid:
+                return str(sid)
+    return None
+
+
 def _event_can_enrich(
     event: Mapping[str, Any],
     incident: Mapping[str, Any],
     chain: Mapping[str, Any],
     *,
     host_aliases: Optional[Mapping[str, str]],
+    source_timezone: Optional[str] = None,
 ) -> bool:
     if incident.get("status") != "open":
         return False
@@ -204,10 +225,10 @@ def _event_can_enrich(
     start_dt = _parse_dt(incident["start_time"])
     deadline_dt = _parse_dt(incident["window_deadline"])
     ev_ts = event["timestamp"]
-    _ensure_comparable(start_dt, ev_ts)
-    _ensure_comparable(deadline_dt, ev_ts)
+    start_cmp, ev_cmp = _ensure_comparable(start_dt, ev_ts, source_timezone=source_timezone)
+    deadline_cmp, _ = _ensure_comparable(deadline_dt, ev_ts, source_timezone=source_timezone)
 
-    if ev_ts < start_dt or ev_ts > deadline_dt:
+    if ev_cmp < start_cmp or ev_cmp > deadline_cmp:
         return False
 
     stages = incident.get("matched_stages") or []
@@ -218,14 +239,18 @@ def _event_can_enrich(
     if is_intermediate_bf_failure:
         if len(stages) >= 2 and stages[1].get("start_time"):
             stage_1_start = _parse_dt(stages[1]["start_time"])
-            _ensure_comparable(stage_1_start, ev_ts)
-            if ev_ts >= stage_1_start:
+            s1_cmp, _ = _ensure_comparable(
+                stage_1_start, ev_ts, source_timezone=source_timezone
+            )
+            if ev_cmp >= s1_cmp:
                 return False
     else:
         prev_end = _prev_stage_boundary(incident)
         if prev_end is not None:
-            _ensure_comparable(prev_end, ev_ts)
-            if ev_ts <= prev_end:
+            prev_cmp, _ = _ensure_comparable(
+                prev_end, ev_ts, source_timezone=source_timezone
+            )
+            if ev_cmp <= prev_cmp:
                 return False
 
     # Enforce target host boundary when applicable.
@@ -242,13 +267,20 @@ def _event_can_enrich(
     if expected_link and event.get(link_by) != expected_link:
         return False
 
-    # Enforce session account continuity for post-login brute_force_privesc activity.
-    if (
-        chain.get("require_account_continuity_from_step") is not None
-        and not is_intermediate_bf_failure
-    ):
+    # Enforce account continuity across ALL stages (including intermediate failures).
+    if chain.get("require_account_continuity_from_step") is not None:
         session_user = incident.get("user")
         if not session_user or event.get("user") != session_user:
+            return False
+
+    # Enforce session validity on post-login privileged/user-switch enrichment.
+    if (
+        chain.get("require_valid_session_from_step") is not None
+        and not is_intermediate_bf_failure
+    ):
+        if not _session_is_valid_for_stage(
+            event, required_session_id=_incident_session_id(incident, chain)
+        ):
             return False
 
     # Enforce non-conflicting observed source_ip for privesc_via_user_switch.
@@ -262,7 +294,10 @@ def _event_can_enrich(
 
 
 def _apply_enrichment(
-    incident: dict[str, Any], new_events: list[dict[str, Any]]
+    incident: dict[str, Any],
+    new_events: list[dict[str, Any]],
+    *,
+    source_timezone: Optional[str] = None,
 ) -> None:
     """Attach supporting events to an open incident without altering ID or deadline."""
     existing_ids = _incident_event_ids(incident)
@@ -280,7 +315,12 @@ def _apply_enrichment(
         return
 
     combined = list(incident["events"]) + added
-    combined.sort(key=lambda e: (_parse_dt(e["timestamp"]), str(e["event_id"])))
+    combined.sort(
+        key=lambda e: (
+            to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone),
+            str(e["event_id"]),
+        )
+    )
     incident["events"] = combined
 
     initial_set = set(incident["initial_event_ids"])
@@ -292,9 +332,11 @@ def _apply_enrichment(
 
     start_dt = _parse_dt(incident["start_time"])
     end_dt = _parse_dt(combined[-1]["timestamp"])
-    _ensure_comparable(start_dt, end_dt)
+    start_cmp, end_cmp = _ensure_comparable(
+        start_dt, end_dt, source_timezone=source_timezone
+    )
     incident["end_time"] = end_dt.isoformat()
-    incident["duration_seconds"] = (end_dt - start_dt).total_seconds()
+    incident["duration_seconds"] = (end_cmp - start_cmp).total_seconds()
     incident["accounts"] = sorted({str(e["user"]) for e in combined if e.get("user")})
     incident["observed_event_counts"] = _compute_observed_counts(combined)
 
@@ -302,19 +344,25 @@ def _apply_enrichment(
     if incident.get("matched_stages"):
         updated_stages = [dict(s) for s in incident["matched_stages"]]
 
-        # For brute_force_privesc, synchronize Stage 0 with intermediate failures
-        # strictly before Stage 1's login timestamp.
         if incident["chain_id"] == "brute_force_privesc" and len(updated_stages) >= 2:
             stage0 = dict(updated_stages[0])
-            stage1_start = _parse_dt(updated_stages[1]["start_time"])
+            stage1_cmp = to_comparable_timestamp(
+                updated_stages[1]["start_time"], source_timezone=source_timezone
+            )
             fail_events = [
                 e
                 for e in combined
                 if e.get("event_type") == "SSH_FAILED_LOGIN"
-                and start_dt <= _parse_dt(e["timestamp"]) < stage1_start
+                and (not incident.get("user") or e.get("user") == incident.get("user"))
+                and start_cmp
+                <= to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone)
+                < stage1_cmp
             ]
             if fail_events:
-                unique_ts = {_parse_dt(e["timestamp"]) for e in fail_events}
+                unique_ts = {
+                    to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone)
+                    for e in fail_events
+                }
                 stage0["matched_count"] = len(fail_events)
                 stage0["event_ids"] = [str(e["event_id"]) for e in fail_events]
                 stage0["timestamps"] = [e["timestamp"] for e in fail_events]
@@ -330,16 +378,28 @@ def _apply_enrichment(
         stage_events = [e for e in combined if e.get("event_type") in stage_types]
         prev_end = _prev_stage_boundary(incident)
         if prev_end is not None:
+            prev_cmp = to_comparable_timestamp(prev_end, source_timezone=source_timezone)
             stage_events = [
-                e for e in stage_events if _parse_dt(e["timestamp"]) > prev_end
+                e
+                for e in stage_events
+                if to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone)
+                > prev_cmp
             ]
         if incident["chain_id"] == "brute_force_privesc" and incident.get("user"):
             stage_events = [
                 e for e in stage_events if e.get("user") == incident.get("user")
             ]
-        stage_events.sort(key=lambda e: (_parse_dt(e["timestamp"]), str(e["event_id"])))
+        stage_events.sort(
+            key=lambda e: (
+                to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone),
+                str(e["event_id"]),
+            )
+        )
         if stage_events:
-            unique_ts = {_parse_dt(e["timestamp"]) for e in stage_events}
+            unique_ts = {
+                to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone)
+                for e in stage_events
+            }
             last_stage["matched_count"] = len(stage_events)
             last_stage["event_ids"] = [str(e["event_id"]) for e in stage_events]
             last_stage["timestamps"] = [e["timestamp"] for e in stage_events]
@@ -379,6 +439,7 @@ def reconcile_incidents(
     chains: Optional[Iterable[Mapping[str, Any]]] = None,
     host_aliases: Optional[Mapping[str, str]] = None,
     reference_time: Optional[datetime] = None,
+    source_timezone: Optional[str] = None,
 ) -> ProcessingResult:
     """Reconcile incoming events against persisted incidents without I/O side effects.
 
@@ -399,18 +460,26 @@ def reconcile_incidents(
     prepared_events = assign_event_ids(events)
     for ev in prepared_events:
         ev["timestamp"] = _parse_dt(ev["timestamp"])
-    prepared_events.sort(key=lambda e: (e["timestamp"], e["event_id"]))
-
     normalized_existing = [
         normalize_incident_record(inc, rules_by_id) for inc in existing_incidents
     ]
     ref_time = _resolve_reference_time(
-        reference_time, prepared_events, normalized_existing
+        reference_time,
+        prepared_events,
+        normalized_existing,
+        source_timezone=source_timezone,
     )
 
     if ref_time is not None:
         for ev in prepared_events:
-            _ensure_comparable(ref_time, ev["timestamp"])
+            _ensure_comparable(ref_time, ev["timestamp"], source_timezone=source_timezone)
+
+    prepared_events.sort(
+        key=lambda e: (
+            to_comparable_timestamp(e["timestamp"], source_timezone=source_timezone),
+            e["event_id"],
+        )
+    )
 
     by_id: dict[str, dict[str, Any]] = {}
     snapshots_before: dict[str, dict[str, Any]] = {}
@@ -441,7 +510,10 @@ def reconcile_incidents(
             continue
 
         candidates = reconstruct_incidents(
-            unclaimed_events, chains=[chain], host_aliases=host_aliases
+            unclaimed_events,
+            chains=[chain],
+            host_aliases=host_aliases,
+            source_timezone=source_timezone,
         )
         for cand in candidates:
             cand_id = cand["id"]
@@ -479,7 +551,13 @@ def reconcile_incidents(
             matching_incidents = [
                 inc
                 for inc in open_for_chain
-                if _event_can_enrich(ev, inc, chain, host_aliases=host_aliases)
+                if _event_can_enrich(
+                    ev,
+                    inc,
+                    chain,
+                    host_aliases=host_aliases,
+                    source_timezone=source_timezone,
+                )
             ]
             if len(matching_incidents) == 1:
                 target_inc = matching_incidents[0]
@@ -489,7 +567,7 @@ def reconcile_incidents(
         for inc_id, extras in pending_by_inc.items():
             inc = by_id[inc_id]
             before_count = len(inc["events"])
-            _apply_enrichment(inc, extras)
+            _apply_enrichment(inc, extras, source_timezone=source_timezone)
             if len(inc["events"]) > before_count and inc_id not in created_ids:
                 updated_ids.add(inc_id)
 
@@ -499,8 +577,10 @@ def reconcile_incidents(
             if inc["status"] != "open":
                 continue
             deadline_dt = _parse_dt(inc["window_deadline"])
-            _ensure_comparable(ref_time, deadline_dt)
-            if ref_time > deadline_dt:
+            ref_cmp, deadline_cmp = _ensure_comparable(
+                ref_time, deadline_dt, source_timezone=source_timezone
+            )
+            if ref_cmp > deadline_cmp:
                 inc["status"] = "closed"
                 inc["closed_at"] = ref_time.isoformat()
                 if inc_id not in created_ids:

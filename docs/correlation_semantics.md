@@ -15,8 +15,8 @@ privilege escalation from log patterns alone.
 | `recon_only` | `MEDIUM` | `source_ip` | `600s` | `any_of`: `PORT_SCAN` (min 1) **OR** `SERVICE_PROBE` (min 1) |
 | `recon_to_bruteforce` | `HIGH` | `source_ip` | `600s` | Stage 0 `any_of`: `PORT_SCAN` OR `SERVICE_PROBE` (min 1) → Stage 1: `SSH_FAILED_LOGIN` (min 3) |
 | `recon_to_access` | `HIGH` | `source_ip` | `600s` | Stage 0 `any_of`: `PORT_SCAN` OR `SERVICE_PROBE` (min 1) → Stage 1: `SSH_SUCCESS_LOGIN` (min 1) |
-| `brute_force_privesc` | `CRITICAL` | `source_ip` | `300s` | Stage 0: `SSH_FAILED_LOGIN` (min 5) → Stage 1: `SSH_SUCCESS_LOGIN` (min 1) → Stage 2: `SUDO_EXECUTION` (min 1, same account as Stage 1) |
-| `privesc_via_user_switch` | `MEDIUM` | `user` | `300s` | Stage 0: `SSH_SUCCESS_LOGIN` (min 1) → Stage 1: `USER_SWITCH` (min 1, no conflicting observed `source_ip`) |
+| `brute_force_privesc` | `CRITICAL` | `source_ip` | `300s` | Stage 0: `SSH_FAILED_LOGIN` (min 5) → Stage 1: `SSH_SUCCESS_LOGIN` (min 1, same account as Stage 0) → Stage 2: `SUDO_EXECUTION` (min 1, same account and valid session) |
+| `privesc_via_user_switch` | `MEDIUM` | `user` | `300s` | Stage 0: `SSH_SUCCESS_LOGIN` (min 1) → Stage 1: `USER_SWITCH` (min 1, valid matching session and non-conflicting observed `source_ip`) |
 
 ### Stage Operators
 
@@ -35,9 +35,30 @@ events never look ahead to retroactively complete an earlier stage.
 
 - **Target host scoping:** Events are grouped by `(canonical_target_host, link_key)`
   using an optional caller-supplied `host_aliases` map (no target IPs hardcoded).
-- **Account & IP continuity:** `brute_force_privesc` enforces Stage 1→2 account
-  continuity; `privesc_via_user_switch` rejects conflicting observed `source_ip`
-  values without fabricating missing `source_ip` fields.
+- **Account, session, and IP continuity:**
+  - `brute_force_privesc` requires Stage 0 (`SSH_FAILED_LOGIN`), Stage 1
+    (`SSH_SUCCESS_LOGIN`), and Stage 2 (`SUDO_EXECUTION`) to share the same
+    account, preventing unrelated mixed-account failures from satisfying the
+    rule. Unrelated failures are skipped so valid account-specific sequences are
+    still discovered.
+  - `brute_force_privesc` and `privesc_via_user_switch` require valid session
+    evidence (`direct`, matching `unique_session` `session_id`, or legacy
+    records missing both `session_attribution` and `source_ip_origin`). Events
+    marked `terminated`, `expired`, `none`, `ambiguous_same_ip`,
+    `ambiguous_multi_ip`, or explicit `source_ip_origin="unknown"` are rejected
+    during both initial matching and lifecycle enrichment.
+  - `privesc_via_user_switch` rejects conflicting observed `source_ip` values
+    without fabricating missing `source_ip` fields.
+- **Timestamp compatibility (`engine/time_utils.py`):**
+  - Original recorded timestamp strings (including `Z` and explicit offsets) and
+    fractional precision are preserved as evidence.
+  - Aware ISO timestamps are compared as UTC instants; naive timestamps are
+    **never** silently assumed to be UTC. Configure `AEGIS_SOURCE_TIMEZONE`
+    (IANA name, `UTC`, or fixed offset) to compare naive logs against aware ISO
+    timestamps or live `reference_time`. Mixing aware and naive timestamps
+    without `AEGIS_SOURCE_TIMEZONE` raises `TimestampCompatibilityError`.
+  - Cross-source correlation assumes synchronized system clocks between log
+    sources.
 - **Window anchoring and boundary:** The correlation window starts at the first
   qualifying event of Stage 0 (`window_deadline = start_time + time_window_seconds`)
   and is inclusive through the last required event. Additional evidence never
@@ -95,7 +116,10 @@ Evidence fields separate:
 - Callers inject `reference_time` explicitly. For offline replay (`reference_time=None`),
   it is derived deterministically from dataset/incident timestamps without consulting
   the system clock.
-- Mixing timezone-aware and naive datetimes raises `ValueError`.
+- Mixing timezone-aware and naive datetimes without an explicit
+  `AEGIS_SOURCE_TIMEZONE` raises `TimestampCompatibilityError` (subclass of
+  `ValueError`). Live mode uses `resolve_live_reference_time()` so `datetime.now()`
+  matches the timezone-awareness of observed events.
 - An open incident closes (`status="closed"`, `closed_at=reference_time`) when
   `reference_time > window_deadline`, even when no new events arrive.
 - Closed incidents remain immutable except for suppression presentation/audit
@@ -122,12 +146,17 @@ Evidence fields separate:
 - Repeated runs with identical inputs and `reference_time` are idempotent and produce
   zero disk writes.
 
-## 7. Single Persistence Path & Remaining Limitations
+## 7. Single Persistence Path, Implemented Components & Limitations
 
 - `engine/reconstruction_engine.py` is pure (reconstructs candidates only).
 - `engine/incident_store.reconcile_and_persist_incidents()` performs reconciliation
   and persistence in one atomic transaction without invoking Ollama.
-- Hardened parsing, session attribution provenance, API/dashboard security updates,
-  and deterministic narration belong to later milestones.
-- `auth.log` timestamps have 1-second resolution, so distinct stages sharing the
-  exact same second are conservatively rejected.
+- Authentication/Suricata parser hardening, host/user session attribution,
+  centralized configuration, API/dashboard security hardening, structured
+  explainability, and deterministic narration are all **implemented in v1.1**
+  (see `docs/security_and_explainability.md` and `docs/storage.md`).
+- Remaining limitations: single-process `threading.RLock` JSON storage (SQLite
+  deferred to v2.0), Suricata `fast.log` input (EVE JSON and persistent
+  checkpoints deferred to v2.0), no asynchronous Ollama worker, and 1-second
+  resolution in classic `auth.log` timestamps (distinct stages sharing the exact
+  same second are conservatively rejected).

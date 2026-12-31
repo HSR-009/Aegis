@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 from typing import Mapping, Optional
 
+from engine.time_utils import resolve_timezone
+
 REPO_ROOT = Path(__file__).resolve().parent
 _SSH_HOST_PATTERN = re.compile(r"^[A-Za-z0-9._:-]+$")
 _SSH_USER_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9._-]{0,63}$")
@@ -169,6 +171,7 @@ class AegisConfig:
     # Engine & session settings
     engine_interval_seconds: int = 10
     session_ttl_seconds: int = 1800
+    source_timezone: Optional[str] = None
 
     # Storage paths
     events_path: Path = field(default_factory=lambda: REPO_ROOT / "data" / "events.json")
@@ -196,6 +199,11 @@ class AegisConfig:
             raise ConfigError("AEGIS_ENGINE_INTERVAL must be >= 1")
         if self.session_ttl_seconds < 1:
             raise ConfigError("AEGIS_SESSION_TTL_SECONDS must be >= 1")
+        if self.source_timezone is not None:
+            try:
+                resolve_timezone(self.source_timezone)
+            except ValueError as exc:
+                raise ConfigError(f"Invalid AEGIS_SOURCE_TIMEZONE: {exc}") from exc
         if self.ollama_timeout_seconds < 1:
             raise ConfigError("AEGIS_OLLAMA_TIMEOUT_SECONDS must be >= 1")
         if self.target_host is not None:
@@ -292,6 +300,7 @@ def load_config(
             min_value=1,
             max_value=86400,
         ),
+        source_timezone=source.get("AEGIS_SOURCE_TIMEZONE", "").strip() or None,
         events_path=_resolve_storage_path(
             source.get("AEGIS_EVENTS_PATH"), REPO_ROOT / "data" / "events.json"
         ),

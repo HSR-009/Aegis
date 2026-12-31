@@ -74,6 +74,7 @@ def reconcile_and_persist_incidents(
     chains: Optional[Iterable[Mapping[str, Any]]] = None,
     host_aliases: Optional[Mapping[str, str]] = None,
     reference_time: Optional[datetime] = None,
+    source_timezone: Optional[str] = None,
 ) -> ProcessingResult:
     """Reconcile events with persisted incidents in one atomic transaction.
 
@@ -86,6 +87,7 @@ def reconcile_and_persist_incidents(
             chains=chains,
             host_aliases=host_aliases,
             reference_time=reference_time,
+            source_timezone=source_timezone,
         )
         return result.all_incidents, result, result.changed
 

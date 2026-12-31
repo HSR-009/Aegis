@@ -93,11 +93,11 @@ def test_explainability_and_deterministic_narration_for_all_five_rules():
     assert exp4["matched_conditions"][0]["observed_count"] == 7
     assert exp4["attribution"]["by_event_type"]["SUDO_EXECUTION"] == "inferred"
 
-    # 5. privesc_via_user_switch
+    # 5. privesc_via_user_switch (legacy record without provenance metadata)
     r5 = reconcile_incidents(
         [
             _ev("SSH_SUCCESS_LOGIN", 0, user="student", origin="observed"),
-            _ev("USER_SWITCH", 12, src=None, user="student", target_user="root", origin="unknown"),
+            _ev("USER_SWITCH", 12, src=None, user="student", target_user="root", origin=None),
         ],
         [],
         reference_time=BASE + timedelta(seconds=30),

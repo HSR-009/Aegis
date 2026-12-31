@@ -7,20 +7,19 @@ from datetime import datetime
 from typing import Any, Iterable, Mapping, Optional
 
 from engine.chain_rules import ATTACK_CHAINS
+from engine.time_utils import parse_timestamp_compat, to_comparable_timestamp
 
 _RULES_BY_ID = {c["id"]: c for c in ATTACK_CHAINS}
 _VALID_ORIGINS = {"observed", "inferred", "unknown"}
 
 
 def _parse_dt(value: Any) -> Optional[datetime]:
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str) and value:
-        try:
-            return datetime.fromisoformat(value)
-        except ValueError:
-            return None
-    return None
+    if value is None or value == "":
+        return None
+    try:
+        return parse_timestamp_compat(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _event_origin(event: Mapping[str, Any]) -> str:
@@ -234,7 +233,17 @@ def build_incident_explanation(
     raw_events = list(incident.get("events") or [])
     events = sorted(
         raw_events,
-        key=lambda e: (_parse_dt(e.get("timestamp")) or datetime.min, str(e.get("event_id") or "")),
+        key=lambda e: (
+            to_comparable_timestamp(e["timestamp"])
+            if _parse_dt(e.get("timestamp")) is not None
+            and all(
+                (_parse_dt(x.get("timestamp")).tzinfo is None) == (_parse_dt(e.get("timestamp")).tzinfo is None)
+                for x in raw_events
+                if _parse_dt(x.get("timestamp")) is not None
+            )
+            else (_parse_dt(e.get("timestamp")).replace(tzinfo=None) if _parse_dt(e.get("timestamp")) is not None else datetime.min),
+            str(e.get("event_id") or ""),
+        ),
     )
 
     required_conditions = _build_required_conditions(rule)

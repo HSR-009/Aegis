@@ -100,7 +100,7 @@ def test_growing_incident_preserves_id_and_updates_counts_without_duplicates():
 
 
 def test_additional_sudo_enriches_open_brute_force_privesc_incident():
-    events = [_ev("SSH_FAILED_LOGIN", i, user="root") for i in range(5)] + [
+    events = [_ev("SSH_FAILED_LOGIN", i, user="alice") for i in range(5)] + [
         _ev("SSH_SUCCESS_LOGIN", 20, user="alice"),
         _ev("SUDO_EXECUTION", 30, user="alice", event_id="evt_sudo1"),
     ]
