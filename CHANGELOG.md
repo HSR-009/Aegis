@@ -59,17 +59,30 @@ publicly released).
 - Guarded legacy manual scripts under `tests/` and `narrator/` behind
   `if __name__ == "__main__":`.
 
+### Validation
+- Final engineering suite: 113 tests reported passing; hosted Ubuntu and Windows
+  CI [passed](https://github.com/HSR-009/Aegis/actions/runs/53001033267) at validated code commit `d217139`.
+- Guided live validator checks interface, collector health, clock alignment and
+  host aliases before the run; it reports only fresh evidence and supports a
+  credential-free report.
+- On 31 December 2026, the isolated Kali / Metasploitable 2 live run verified
+  all five detection rules. See [live results and screenshots](docs/live_lab_results.md).
+- Corrected the laboratory interface and VM clock mismatch without changing
+  rule thresholds or correlation windows.
+
 ### Known Limitations
 - In-process `threading.RLock` only (JSON storage; SQLite deferred to v2.0).
 - Suricata input remains `fast.log` (EVE JSON and checkpoints deferred to v2.0).
 - Asynchronous Ollama worker remains deferred to v2.0.
-- Live Kali Linux / Metasploitable 2 validation and hosted CI execution remain pending.
+- Live coverage is limited to the controlled Kali Linux / Metasploitable 2 lab;
+  these results do not establish production readiness or detection accuracy.
 
 ### Release Checklist
 - [x] Windows automated pytest suite passing
 - [x] Offline demonstration verified on Windows
 - [x] Documentation and case study completed
-- [ ] Hosted GitHub Actions workflow executed on GitHub
-- [ ] Live Kali Linux + Metasploitable 2 validation
+- [x] Hosted GitHub Actions workflow passed on Windows and Ubuntu
+- [x] Live Kali Linux + Metasploitable 2 validation (5/5 expected rules)
+- [x] Actual live screenshots and results documented
 - [ ] Repository license decision
 - [ ] Final review, tag, and release publication

@@ -15,8 +15,12 @@ Metasploitable 2** isolated host-only laboratory.
     (1h 50m 34s) behind** Kali's clock (`11:18:29`). Because cross-source
     ordering requires `PORT_SCAN` strictly before SSH events within `600s`,
     the engine behaved accurately.
-- **Pending Kali Linux rerun:** Sync VM clocks, verify Suricata monitors the
-  host-only route interface, and re-run `bash simulate/attack_sim.sh` for 5/5.
+- **Final live validation passed (31 December 2026):** after correcting the
+  route interface and synchronizing clocks (reported skew -3.35 seconds), all
+  five expected rules passed in one guided run. All three collectors reported
+  healthy. See [actual results and screenshots](live_lab_results.md).
+- **Hosted CI:** Ubuntu and Windows both passed on the validated code commit
+  `d217139` ([run](https://github.com/HSR-009/Aegis/actions/runs/53001033267)). The final engineering suite reported 113 passing tests.
 
 ## Prerequisites
 
@@ -117,12 +121,20 @@ bash simulate/attack_sim.sh --json-report /tmp/aegis-validation.json
 
 ## Acceptance Checklist (Authorized Lab Evidence)
 
-- [ ] `recon_only`: Standalone `PORT_SCAN` or `SERVICE_PROBE` appears as `MEDIUM` (may later show legitimately suppressed by a larger chain).
-- [ ] `recon_to_bruteforce`: Recon + ≥3 failed SSH logins creates `HIGH` and suppresses underlying `recon_only`.
-- [ ] `recon_to_access`: Recon + successful SSH login creates `HIGH` and suppresses underlying `recon_only`.
-- [ ] `brute_force_privesc`: ≥5 same-account failed logins + login + valid-session `sudo` creates `CRITICAL`.
-- [ ] `privesc_via_user_switch`: SSH login + valid-session `su` preserves source/target accounts and creates `MEDIUM`.
-- [ ] Stopping with `Ctrl+C` exits cleanly and leaves valid JSON files.
+Five rule checks were recorded as PASS in the 31 December 2026 run:
+
+- [x] `recon_only`: Standalone reconnaissance detected.
+- [x] `recon_to_bruteforce`: Recon + repeated failed SSH logins creates `HIGH`.
+- [x] `recon_to_access`: Recon + successful SSH login creates `HIGH`.
+- [x] `brute_force_privesc`: ≥5 same-account failed logins + login + valid-session `sudo` creates `CRITICAL`.
+- [x] `privesc_via_user_switch`: SSH login + valid-session `su` creates `MEDIUM` with source/target accounts.
+
+The standalone reconnaissance record may subsequently be suppressed when fully
+contained by a larger incident. Suppression and storage behavior also have
+separate automated regression coverage. A live graceful-shutdown check was not
+recorded in the supplied final-run evidence.
+
+For any new run, repeat the same checks rather than assuming the prior results.
 
 ## Troubleshooting
 

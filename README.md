@@ -6,7 +6,11 @@ disconnected alerts one line at a time, Aegis reconstructs what happened, when
 it happened, how the events are connected, and why the observed evidence
 satisfies a detection rule.
 
+**v1.1 validation:** 113 automated tests reported passing • Windows and Ubuntu [CI passed](https://github.com/HSR-009/Aegis/actions/runs/53001033267) • all five rules verified in a live, isolated Kali Linux / Metasploitable 2 lab on 31 December 2026. [View live results](docs/live_lab_results.md).
+
 ![Aegis Obsidian Offline Demonstration Dashboard](docs/screenshots/v1.1/01-dashboard.png)
+
+*Offline demonstration using synthetic evidence; actual live captures are documented separately below.*
 
 ## The Problem
 
@@ -68,7 +72,7 @@ Optional port override:
 .\.venv\Scripts\python.exe main.py --demo --port 5055
 ```
 
-**Linux / macOS (not runtime-tested on Linux during Windows development):**
+**Linux (verified on Kali; macOS not independently verified):**
 
 ```bash
 python3 -m venv .venv
@@ -173,7 +177,25 @@ Aegis is designed as a **local laboratory tool** originally built for an
 isolated Kali Linux ↔ Metasploitable 2 setup. Copy `.env.example` to `.env`,
 configure `AEGIS_TARGET_HOST`, `AEGIS_SSH_USER`, `AEGIS_SSH_KEY_PATH`,
 `AEGIS_SSH_KNOWN_HOSTS`, `AEGIS_SURICATA_LOG_PATH`, and `AEGIS_HOST_ALIASES`,
-and run `python main.py`. See [`docs/live_lab_validation.md`](docs/live_lab_validation.md).
+and run `python main.py`. See [the live lab guide](docs/live_lab_validation.md)
+for prerequisites and the guided validator. Use an isolated lab you own or are
+explicitly authorized to test.
+
+### Live results — 31 December 2026
+
+All five expected rule categories passed in one guided live validation run.
+The actual dashboard snapshot showed 23 normalized events and 7 visible
+incidents (1 critical, 3 high, 3 medium; 5 open at capture time). Multiple
+independent matches can produce more incident records than rule categories.
+
+![Aegis live monitoring dashboard on Kali Linux](docs/screenshots/v1.1/live/02-live-dashboard.webp)
+
+![Critical incident reconstructed from real laboratory log records](docs/screenshots/v1.1/live/06-critical-incident.webp)
+
+Read the [live laboratory results and screenshot gallery](docs/live_lab_results.md)
+for the five-rule report, evidence timelines, attribution limitations, and the
+clock-skew issue resolved during integration. These are controlled lab tests,
+not a measurement of detection accuracy or real-world attack prevalence.
 
 ## Automated Testing
 
@@ -184,9 +206,10 @@ Suricata, Ollama, or live lab hosts:
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-A GitHub Actions workflow is defined in
-[`.github/workflows/tests.yml`](.github/workflows/tests.yml) for Ubuntu and
-Windows (Python 3.13). Hosted execution status is pending push to GitHub.
+The final engineering test run reported **113 passing tests**. The GitHub Actions
+workflow ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) passed
+on Ubuntu and Windows (Python 3.13) at validated code commit
+`d217139`: [successful hosted run](https://github.com/HSR-009/Aegis/actions/runs/53001033267).
 
 ## Application Security Considerations
 
@@ -209,8 +232,9 @@ Windows (Python 3.13). Hosted execution status is pending push to GitHub.
   lines from `fast.log` (full restart-safe deduplication is v2.0).
 - **Syslog timestamp precision:** Classic `auth.log` timestamps lack explicit
   years and sub-second precision.
-- **Live lab validation:** Kali Linux / Metasploitable 2 runtime validation of
-  v1.1 changes remains pending.
+- **Validation scope:** Live verification covers one controlled Kali Linux /
+  Metasploitable 2 configuration. It does not establish production readiness,
+  detection accuracy across environments, or resistance to all attacks.
 
 ## Documentation & Case Study
 
@@ -222,7 +246,8 @@ Windows (Python 3.13). Hosted execution status is pending push to GitHub.
 - [`docs/security_and_explainability.md`](docs/security_and_explainability.md) —
   configuration, parsing, attribution, security, and narration
 - [`docs/offline_demo.md`](docs/offline_demo.md) — offline demo walkthrough
-- [`docs/live_lab_validation.md`](docs/live_lab_validation.md) — Kali lab handoff
+- [`docs/live_lab_validation.md`](docs/live_lab_validation.md) — Kali lab setup and validation guide
+- [`docs/live_lab_results.md`](docs/live_lab_results.md) — actual 5/5 live results and evidence screenshots
 - [`CHANGELOG.md`](CHANGELOG.md) — v1.1 (Unreleased) release notes
 
 ## Roadmap (v2.0)

@@ -115,9 +115,26 @@ without requiring SSH, Suricata, Ollama, or live lab hosts:
   explicit offsets, configurable `AEGIS_SOURCE_TIMEZONE`, live reference time,
   and preserving original timestamp strings without assuming UTC).
 
-## 4. Remaining Limitations
+## 4. Live Integration Outcomes
+
+On 31 December 2026, the improved guided validator verified all five rules in
+an isolated Kali Linux / Metasploitable 2 lab. An earlier run verified three
+of five: the remaining cross-source rules were correctly rejected because the
+VM clocks differed by approximately 6,634 seconds. A separate interface
+mismatch also prevented reconnaissance alerts from reaching the correlation
+pipeline. Correcting the route interface and aligning the VM clocks allowed
+all five categories to pass without loosening the engine semantics. The final
+engineering suite reported 113 passing tests, and hosted Windows and Ubuntu CI
+passed on code commit `d217139` ([run](https://github.com/HSR-009/Aegis/actions/runs/53001033267)).
+
+See [live lab results](live_lab_results.md) for the actual evidence and
+screenshots, including the distinction between observed and inferred source
+attribution. This is controlled integration evidence, not an accuracy study.
+
+## 5. Remaining Limitations
 
 - In-process `threading.RLock` only (not multi-process locking; SQLite deferred to v2.0).
 - Suricata input remains `fast.log` (EVE JSON and persistent checkpoints deferred to v2.0).
 - Classic `auth.log` timestamps lack years and sub-second precision.
-- Live Kali Linux / Metasploitable 2 validation remains pending.
+- Live validation covers one controlled laboratory configuration, not a general
+  production deployment or a measurement of false-positive/negative rates.
