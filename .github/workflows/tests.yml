@@ -51,6 +51,8 @@ jobs:
 
       - name: Offline demonstration smoke test
         shell: python
+        env:
+          PYTHONPATH: ${{ github.workspace }}
         run: |
           from pathlib import Path
           import tempfile
