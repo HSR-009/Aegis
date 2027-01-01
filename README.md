@@ -8,7 +8,7 @@ satisfies a detection rule.
 
 **v1.1 validation:** 113 automated tests reported passing • Windows and Ubuntu [CI passed](https://github.com/HSR-009/Aegis/actions/runs/53001033267) • all five rules verified in a live, isolated Kali Linux / Metasploitable 2 lab on 31 December 2026. [View live results](docs/live_lab_results.md).
 
-**v1.1.1 maintenance validation:** 166 automated tests passed, including SSH failed-login parsing and collector reliability regressions. [Windows and Ubuntu CI passed](https://github.com/HSR-009/Aegis/actions/runs/53123763564) on the maintenance code commit `4e173ec`. The live laboratory results above apply to v1.1; no new live laboratory run is claimed for this patch.
+**v1.1 maintenance validation:** 166 automated tests passed, including SSH failed-login parsing and collector reliability regressions. [Windows and Ubuntu CI passed](https://github.com/HSR-009/Aegis/actions/runs/53123763564) on the maintenance code commit `4e173ec`. The live laboratory results above refer to the original v1.1 validation run; the maintenance fixes have not been retested in the live lab.
 
 ![Aegis Obsidian Offline Demonstration Dashboard](docs/screenshots/v1.1/01-dashboard.png)
 
@@ -213,7 +213,7 @@ workflow ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) passed
 on Ubuntu and Windows (Python 3.13) at validated code commit
 `d217139`: [successful hosted run](https://github.com/HSR-009/Aegis/actions/runs/53001033267).
 
-The v1.1.1 maintenance code passed **166 automated tests** and the offline
+The v1.1 maintenance code passed **166 automated tests** and the offline
 demo continued to produce 48 normalized events, 6 visible incidents and 2
 suppressed incidents. [Hosted maintenance CI](https://github.com/HSR-009/Aegis/actions/runs/53123763564) passed on Ubuntu and Windows.
 
