@@ -31,5 +31,9 @@ All reads and writes route through `engine/json_storage.py`.
   files is **not** locked or supported in v1.1.
 - **Full-file rewrite:** Each mutating transaction rewrites the JSON file. Unbounded
   growth and multi-process durability require SQLite (deferred to v2.0).
-- **No collector checkpoints:** Restart-safe ingestion offsets remain out of scope
-  for v1.1.
+- **No collector checkpoints:** Live collectors start at the end of their log
+  files (`start_at_end=True` for `fast.log`, `tail -n 0 -F` for remote
+  `auth.log`) without persistent ingestion offsets. Lines already present on
+  start are not automatically replayed, and events generated while Aegis is
+  stopped or disconnected can be missed; durable checkpoints and recovery remain
+  future work (v2.0).

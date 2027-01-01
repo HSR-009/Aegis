@@ -91,8 +91,16 @@ flowchart TD
 - **JSON storage & single-process locking:** `threading.RLock` protects threads
   within one process only; multi-process durability and SQLite are v2.0.
 - **Suricata `fast.log`:** Alerts are parsed from `fast.log`, not EVE JSON.
-- **No persistent collector checkpoints:** Live restarts may replay unread
-  lines from `fast.log` (full restart-safe deduplication is deferred to v2.0).
+- **No persistent collector checkpoints:** Both live collectors start at the
+  end of their log files (`start_at_end=True` for local Suricata `fast.log`,
+  `tail -n 0 -F` for remote `auth.log`) and do not maintain persistent ingestion
+  checkpoints. Records already present when collection starts are not
+  automatically replayed, and events generated while Aegis is stopped or
+  disconnected can be missed. Remote authentication log rotation handling is
+  improved by following the filename with `-F`, though `-F` does not guarantee
+  zero data loss during rotation, disconnects, or downtime. Fully restart-safe
+  ingestion, durable checkpoints, and recovery of missed events are deferred to
+  v2.0.
 - **Single-second syslog resolution:** Classic `auth.log` timestamps lack years
   and sub-second precision; distinct stages sharing the exact same second are
   conservatively rejected.

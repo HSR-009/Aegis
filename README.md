@@ -228,8 +228,16 @@ on Ubuntu and Windows (Python 3.13) at validated code commit
 - **JSON storage & single-process locking:** Synchronization uses in-process
   `threading.RLock`; multi-process durability requires SQLite (v2.0).
 - **Suricata `fast.log`:** Alerts are parsed from `fast.log`, not EVE JSON.
-- **No persistent collector checkpoints:** Live restarts may replay unread
-  lines from `fast.log` (full restart-safe deduplication is v2.0).
+- **No persistent collector checkpoints:** Both live collectors start at the
+  end of their log files (`start_at_end=True` for local Suricata `fast.log`,
+  `tail -n 0 -F` for remote `auth.log`) and do not maintain persistent ingestion
+  checkpoints. Records already present when collection starts are not
+  automatically replayed, and events generated while Aegis is stopped or
+  disconnected can be missed. Remote authentication log rotation handling is
+  improved by following the filename with `-F`, though `-F` does not guarantee
+  zero data loss during rotation, disconnects, or downtime. Fully restart-safe
+  ingestion, durable checkpoints, and recovery of missed events remain future
+  work (v2.0).
 - **Syslog timestamp precision:** Classic `auth.log` timestamps lack explicit
   years and sub-second precision.
 - **Validation scope:** Live verification covers one controlled Kali Linux /

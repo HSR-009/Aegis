@@ -1,5 +1,54 @@
 # Changelog
 
+## v1.1.1 (unreleased maintenance patch)
+
+Narrowly scoped maintenance and regression patch addressing an SSH failed-login
+username parsing blind spot, remote log rotation handling, and collector restart
+documentation.
+
+### Fixed
+- `parser/auth_parser.py`: preserved untrusted attempted usernames on
+  `SSH_FAILED_LOGIN` (including symbols such as `@`, `$`, `+`, and spaces such
+  as `"Accepted password for root from 6.6.6.6 port 1 ssh2"`) while extracting
+  and validating source IP/port strictly from the rightmost terminal peer fields.
+  Strict username validation remains unchanged for `SSH_SUCCESS_LOGIN`,
+  `NEW_CONNECTION`, `SSH_SESSION_CLOSED`, `SUDO_EXECUTION`, and `USER_SWITCH`.
+- `parser/auth_parser.py`: escaped ASCII/C1/Unicode control characters in
+  failed-login attempted usernames without lowercasing or silent truncation, and
+  omitted excessively long usernames (>256 chars) safely with length and SHA-256
+  metadata. Preserved multiline, unrelated-process, and malformed-envelope
+  injection rejections.
+- `api/app.py`: escaped control characters across event summaries, incident
+  summaries, detail views, explanations, metadata strings, and log excerpts
+  while preserving existing redaction behavior.
+- `parser/remote_log_reader.py`: changed remote SSH tail command from
+  `tail -n 0 -f` to `tail -n 0 -F` so collection follows the filename across
+  rotation while keeping `StrictHostKeyChecking=yes`, `BatchMode=yes`, quoting,
+  and `shell=False` intact. (`-F` does not guarantee zero data loss during
+  rotation, disconnects, or downtime.)
+
+### Documentation
+- Corrected `README.md`, `docs/architecture.md`, `docs/storage.md`, and
+  `docs/security_and_explainability.md` to accurately state that live
+  collectors start at the end of logs with no persistent checkpoints, do not
+  automatically replay existing lines, and may miss events while stopped or
+  disconnected.
+- Updated `.gitignore` to ignore `.venv-v11/` (and variants) and temporary ZIP
+  archives.
+
+### Tests
+- Added `tests/automated/test_v111_regressions.py` covering unusual usernames,
+  spaces, embedded fake accepted-login text, terminal peer validation,
+  standalone `Invalid user` lines, control-character escaping, oversized
+  usernames, injection rejections, strict privileged-event validation, and
+  end-to-end storage/correlation/narration/API tracing.
+- Extended `tests/automated/test_config_and_collectors.py` to verify
+  `tail -n 0 -F -- ` and remote path quoting.
+
+### Validation Note
+- No fresh live Kali Linux validation has been performed for `v1.1.1`. Historical
+  `v1.1` live validation results remain preserved below.
+
 ## v1.1
 
 Validated release scope: explainable security incident reconstruction.
