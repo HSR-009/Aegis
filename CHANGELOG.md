@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1.1 (unreleased maintenance patch)
+## v1.1.1 — Maintenance patch
 
 Narrowly scoped maintenance and regression patch addressing an SSH failed-login
 username parsing blind spot, remote log rotation handling, and collector restart
@@ -8,9 +8,18 @@ documentation.
 
 ### Fixed
 - `parser/auth_parser.py`: preserved untrusted attempted usernames on
-  `SSH_FAILED_LOGIN` (including symbols such as `@`, `$`, `+`, and spaces such
-  as `"Accepted password for root from 6.6.6.6 port 1 ssh2"`) while extracting
-  and validating source IP/port strictly from the rightmost terminal peer fields.
+  `SSH_FAILED_LOGIN` (including symbols such as `@`, `# Changelog
+
+## v1.1.1 — Maintenance patch
+
+Narrowly scoped maintenance and regression patch addressing an SSH failed-login
+username parsing blind spot, remote log rotation handling, and collector restart
+documentation.
+
+### Fixed
+- `parser/auth_parser.py`: preserved untrusted attempted usernames on
+  `SSH_FAILED_LOGIN` (, `+`, and spaces) while locating the
+  rightmost peer-field separator and validating the source IP and port.
   Strict username validation remains unchanged for `SSH_SUCCESS_LOGIN`,
   `NEW_CONNECTION`, `SSH_SESSION_CLOSED`, `SUDO_EXECUTION`, and `USER_SWITCH`.
 - `parser/auth_parser.py`: escaped ASCII/C1/Unicode control characters in
@@ -45,7 +54,9 @@ documentation.
 - Extended `tests/automated/test_config_and_collectors.py` to verify
   `tail -n 0 -F -- ` and remote path quoting.
 
-### Validation Note
+### Validation
+- 166 automated tests passed; [hosted CI](https://github.com/HSR-009/Aegis/actions/runs/53123763564) passed on Windows and Ubuntu for maintenance code commit `4e173ec`.
+- The offline demo continued to produce 48 normalized events, 6 visible incidents and 2 suppressed incidents.
 - No fresh live Kali Linux validation has been performed for `v1.1.1`. Historical
   `v1.1` live validation results remain preserved below.
 
