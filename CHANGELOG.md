@@ -84,3 +84,22 @@ Validated release scope: explainable security incident reconstruction.
 - [x] Live Kali Linux + Metasploitable 2 validation (5/5 expected rules)
 - [x] Actual live screenshots and results documented
 - [x] Release documentation and screenshot evidence reviewed
+
+### Maintenance follow-up
+
+- Preserve failed SSH authentication evidence for unusual attempted usernames
+  without weakening successful-login or privileged-session validation. Validate
+  the peer IP and port, escape control characters in displayed evidence, and
+  retain oversized attempts without inventing an account identity.
+- Improve remote authentication log rotation handling with `tail -n 0 -F`,
+  retaining host-key verification and existing SSH security options.
+- Correct collector restart documentation: both live collectors start at the
+  end of their logs and may miss events raised during downtime or disconnects.
+  Durable ingestion checkpoints remain future work.
+- Ignore local development virtual environments and review ZIP archives.
+- Expanded regression coverage: **166 automated tests passed**, and the
+  offline demo still returns 48 normalized events, 6 visible incidents and
+  2 suppressed incidents. [Windows and Ubuntu CI passed](https://github.com/HSR-009/Aegis/actions/runs/53123763564)
+  on maintenance code commit `4e173ec`.
+- No fresh live Kali/Metasploitable 2 validation is claimed for the maintenance
+  changes. The original live validation results above are preserved.

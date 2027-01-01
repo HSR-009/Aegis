@@ -52,7 +52,7 @@ def build_ssh_command(config: AegisConfig) -> list[str]:
             ]
         )
 
-    remote_cmd = f"tail -n 0 -f -- {shlex.quote(validated.remote_auth_log_path)}"
+    remote_cmd = f"tail -n 0 -F -- {shlex.quote(validated.remote_auth_log_path)}"
     cmd.extend(["--", f"{validated.ssh_user}@{validated.target_host}", remote_cmd])
     return cmd
 

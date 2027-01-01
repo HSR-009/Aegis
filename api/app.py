@@ -14,6 +14,7 @@ from config import AegisConfig
 from engine.explainability import build_incident_explanation
 from engine.incident_store import INCIDENTS_PATH, load_incidents
 from engine.json_storage import StorageError
+from parser.auth_parser import escape_control_chars
 from parser.event_store import EVENT_FILE, load_events
 
 EVENTS_PATH = EVENT_FILE
@@ -73,6 +74,23 @@ def _is_sensitive_key(key: str) -> bool:
     return any(tok in lowered for tok in _SENSITIVE_KEY_TOKENS)
 
 
+def _escape_text(value: Any) -> Any:
+    if isinstance(value, str):
+        escaped, _ = escape_control_chars(value)
+        return escaped
+    return value
+
+
+def _escape_nested_strings(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {str(k): _escape_nested_strings(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_escape_nested_strings(item) for item in value]
+    if isinstance(value, str):
+        return _escape_text(value)
+    return value
+
+
 def _sanitize_metadata(value: Any) -> Any:
     if isinstance(value, Mapping):
         return {
@@ -87,18 +105,25 @@ def _sanitize_metadata(value: Any) -> Any:
 
 
 def _sanitize_excerpt(raw: str, *, max_len: int = _MAX_EXCERPT_LEN) -> Optional[str]:
-    cleaned = " ".join(raw.strip().split())
+    escaped, _ = escape_control_chars(raw)
+    cleaned_raw = " ".join(raw.strip().split())
+    cleaned = " ".join(escaped.strip().split())
     if not cleaned:
         return None
     for pattern in _SENSITIVE_TEXT_PATTERNS:
-        if pattern.search(cleaned):
+        if pattern.search(cleaned_raw) or pattern.search(cleaned):
             # Omit raw line entirely when sensitive material may be present.
             return "[omitted: potentially sensitive log content]"
     return cleaned[:max_len] + "..." if len(cleaned) > max_len else cleaned
 
 
 def _sanitize_event_summary(event: Mapping[str, Any]) -> dict[str, Any]:
-    return {field: event.get(field) for field in _EVENT_PUBLIC_FIELDS}
+    return {
+        field: _escape_text(event.get(field))
+        if field in ("user", "target_user")
+        else event.get(field)
+        for field in _EVENT_PUBLIC_FIELDS
+    }
 
 
 def _sanitize_evidence_event(event: Mapping[str, Any]) -> dict[str, Any]:
@@ -121,14 +146,14 @@ def _sanitize_incident_summary(incident: Mapping[str, Any]) -> dict[str, Any]:
         "severity": incident.get("severity"),
         "status": incident.get("status", "open"),
         "source_ip": incident.get("source_ip"),
-        "user": incident.get("user"),
+        "user": _escape_text(incident.get("user")),
         "target_host": incident.get("target_host"),
-        "accounts": incident.get("accounts") or [],
+        "accounts": [_escape_text(a) for a in (incident.get("accounts") or [])],
         "start_time": incident.get("start_time"),
         "end_time": incident.get("end_time"),
         "duration_seconds": incident.get("duration_seconds"),
-        "summary": incident.get("summary"),
-        "narrative": incident.get("narrative"),
+        "summary": _escape_text(incident.get("summary")),
+        "narrative": _escape_text(incident.get("narrative")),
         "narrative_source": incident.get("narrative_source"),
         "observed_event_counts": incident.get("observed_event_counts") or {},
         "required_event_counts": incident.get("required_event_counts") or {},
@@ -263,6 +288,11 @@ def create_app(
         detail = dict(match)
         if detail.get("explanation") is None:
             detail["explanation"] = build_incident_explanation(detail)
+        detail["user"] = _escape_text(detail.get("user"))
+        detail["accounts"] = [_escape_text(a) for a in (detail.get("accounts") or [])]
+        detail["summary"] = _escape_text(detail.get("summary"))
+        detail["narrative"] = _escape_text(detail.get("narrative"))
+        detail["explanation"] = _escape_nested_strings(detail.get("explanation"))
         detail["events"] = [
             _sanitize_evidence_event(e) for e in (detail.get("events") or [])
         ]

@@ -1,5 +1,8 @@
 venv/
 .venv/
+.venv-v11/
+.venv-v11*/
+*.zip
 
 __pycache__/
 *.pyc

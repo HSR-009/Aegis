@@ -82,8 +82,12 @@ Environment variables override `.env`.
 
 - Single-process `threading.RLock` synchronization only (JSON storage; SQLite
   deferred to v2.0).
-- Suricata remains on `fast.log` (EVE JSON and persistent collector checkpoints
-  deferred to v2.0).
+- Suricata remains on `fast.log`, and neither collector keeps persistent
+  checkpoints: both start at the end of the file (`start_at_end=True` and
+  `tail -n 0 -F`), so existing lines are not replayed and events generated while
+  stopped or disconnected can be missed. `-F` improves remote log-rotation
+  handling without guaranteeing zero data loss. EVE JSON, durable checkpoints,
+  and missed-event recovery are deferred to v2.0.
 - Classic `auth.log` timestamps have 1-second resolution and omit the year.
 - Browser-level automated rendering verification was not executed in this
   environment; security relies on static inspection and Flask test client tests.

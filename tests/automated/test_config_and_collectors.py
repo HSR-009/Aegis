@@ -86,6 +86,19 @@ def test_ssh_command_enforces_host_verification_and_opt_in_legacy(tmp_path: Path
     assert "HostKeyAlgorithms=+ssh-rsa" not in cmd
     assert "2222" in cmd
     assert "monitor@192.0.2.10" in cmd
+    assert cmd[-1] == "tail -n 0 -F -- /var/log/auth.log"
+    assert "tail -n 0 -f" not in cmd[-1]
+
+    custom_path_cfg = AegisConfig(
+        target_host="192.0.2.10",
+        ssh_user="monitor",
+        ssh_key_path=key_path,
+        remote_auth_log_path="/var/log/auth-custom.log",
+    )
+    custom_cmd = build_ssh_command(custom_path_cfg)
+    assert custom_cmd[-1] == "tail -n 0 -F -- /var/log/auth-custom.log"
+    assert "StrictHostKeyChecking=yes" in custom_cmd
+    assert "BatchMode=yes" in custom_cmd
 
     legacy_cfg = AegisConfig(
         target_host="192.0.2.10",
@@ -95,7 +108,9 @@ def test_ssh_command_enforces_host_verification_and_opt_in_legacy(tmp_path: Path
     )
     legacy_cmd = build_ssh_command(legacy_cfg)
     assert "StrictHostKeyChecking=yes" in legacy_cmd
+    assert "BatchMode=yes" in legacy_cmd
     assert "HostKeyAlgorithms=+ssh-rsa" in legacy_cmd
+    assert legacy_cmd[-1] == "tail -n 0 -F -- /var/log/auth.log"
 
 
 def test_stream_logs_sanitizes_errors_and_terminates_process(tmp_path: Path):
